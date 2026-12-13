@@ -54,6 +54,13 @@ data class TunnelSettings(
     /** Carry non-DNS UDP (QUIC/HTTP3, WebRTC, DHT) through the tunnel. */
     val quicEnabled: Boolean = true,
 
+    /**
+     * Emergency fallback: only DNS is routed into the VPN. Internet traffic stays on the
+     * normal network, so the device keeps working even if the userspace TCP stack cannot
+     * deliver replies on a particular OEM kernel. Ad blocking and encrypted DNS remain.
+     */
+    val dnsOnlyMode: Boolean = false,
+
     // --- ECH / record splitting / obfuscation ---------------------------
     /** Also split TLS 1.3 application-data records, not just the ClientHello. */
     val splitTlsRecords: Boolean = true,

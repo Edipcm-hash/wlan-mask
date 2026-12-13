@@ -46,6 +46,7 @@ class TunnelStats {
         dnsCacheHits = dnsCacheHits.get(),
         udpBlocked = udpBlocked.get(),
         adsBlocked = adsBlocked.get(),
+        udpFlows = udpFlows.get(),
         uptimeMs = uptimeMs,
     )
 
@@ -60,6 +61,8 @@ class TunnelStats {
         val dnsCacheHits: Long,
         val udpBlocked: Long,
         val adsBlocked: Long,
+        val udpFlows: Long,
         val uptimeMs: Long,
     )
 }
+

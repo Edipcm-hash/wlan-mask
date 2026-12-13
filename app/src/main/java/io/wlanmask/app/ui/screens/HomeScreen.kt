@@ -34,6 +34,7 @@ import io.wlanmask.app.state.ConnectionState
 import io.wlanmask.app.state.DnsOutcome
 import io.wlanmask.app.ui.NetSnapshot
 import io.wlanmask.app.ui.UiState
+import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.components.RingConnectButton
 import io.wlanmask.app.ui.glyph.DotMatrixText
 import io.wlanmask.app.ui.glyph.GlyphLogo
@@ -55,6 +56,7 @@ fun HomeScreen(
     onTerminal: () -> Unit,
     onSettings: () -> Unit,
     onGame: () -> Unit,
+    onReport: () -> Unit = {},
     onRefreshNet: () -> Unit,
     onLock: () -> Unit,
     onRunTest: () -> Unit,
@@ -66,11 +68,12 @@ fun HomeScreen(
         Modifier
             .fillMaxSize()
             .background(MaskBg)
+            .screenInsets()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
         Spacer(Modifier.height(18.dp))
-        TopBar(connected, onTerminal, onSettings, onGame, onLock)
+        TopBar(connected, onTerminal, onSettings, onGame, onLock, onReport)
 
         Spacer(Modifier.height(28.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -98,6 +101,13 @@ fun HomeScreen(
 
         Spacer(Modifier.height(24.dp))
         SpeedRow(state)
+
+        if (connected && state.tunnel.stats.uptimeMs > 20_000 &&
+            state.tunnel.stats.bytesDown == 0L && state.tunnel.stats.bytesUp < 4096
+        ) {
+            Spacer(Modifier.height(10.dp))
+            NoTrafficBanner(onReport)
+        }
 
         Spacer(Modifier.height(18.dp))
         val net = state.network
@@ -128,6 +138,7 @@ private fun TopBar(
     onSettings: () -> Unit,
     onGame: () -> Unit,
     onLock: () -> Unit,
+    onReport: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -146,7 +157,37 @@ private fun TopBar(
         GlyphButton(">_", onTerminal)
         GlyphButton("PLAY", onGame)
         GlyphButton("PIN", onLock)
+        GlyphButton("LOG", onReport)
         GlyphButton("SET", onSettings)
+    }
+}
+
+@Composable
+private fun NoTrafficBanner(onReport: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaskAccent.copy(alpha = 0.10f))
+            .border(1.dp, MaskAccent.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("CONNECTED, NO TRAFFIC", style = MaterialTheme.typography.labelSmall, color = MaskAccent)
+            Text(
+                "Something is blocking the tunnel. Tap LOG and send the report.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaskMuted,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "REPORT >",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaskAccent,
+            modifier = Modifier.clickable(onClick = onReport),
+        )
     }
 }
 
@@ -318,4 +359,7 @@ private fun outcomeColor(o: DnsOutcome): Color = when (o) {
 }
 
 @Suppress("unused")
-private fun emptyStats() = TunnelStats.Snapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+private fun emptyStats() = TunnelStats.Snapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+
+

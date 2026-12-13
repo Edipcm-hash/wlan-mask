@@ -47,6 +47,7 @@ import io.wlanmask.app.config.SplitMode
 import io.wlanmask.app.config.TunnelSettings
 import io.wlanmask.app.info.Fmt
 import io.wlanmask.app.ui.UiState
+import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.theme.MaskAccent
 import io.wlanmask.app.ui.theme.MaskBg
 import io.wlanmask.app.ui.theme.MaskLine
@@ -71,6 +72,7 @@ fun SettingsScreen(
         Modifier
             .fillMaxSize()
             .background(MaskBg)
+            .screenInsets()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
@@ -147,6 +149,16 @@ fun SettingsScreen(
                 draft.profileType == ProfileType.HTTP_CONNECT -> "HTTP CONNECT cannot carry UDP; QUIC will fall back"
                 else -> "direct UDP with per-flow sockets"
             },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaskMuted,
+        )
+
+        Label("COMPATIBILITY")
+        Toggle("DNS-ONLY SAFE MODE", draft.dnsOnlyMode) { draft = draft.copy(dnsOnlyMode = it) }
+        Text(
+            "Only DNS goes through the tunnel; internet traffic keeps using the normal network. " +
+                "Use it if a device shows PROTECTED but nothing loads — ad blocking and encrypted " +
+                "DNS still work, port-based DPI evasion does not.",
             style = MaterialTheme.typography.bodySmall,
             color = MaskMuted,
         )
@@ -424,4 +436,8 @@ private fun AppPickerDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaskMuted) } },
     )
 }
+
+
+
+
 

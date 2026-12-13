@@ -166,13 +166,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun disconnect() {
+        // 1) ask the service to tear the tunnel down
         val intent = android.content.Intent(getApplication(), MaskVpnService::class.java)
             .setAction(MaskVpnService.ACTION_STOP)
         runCatching { getApplication<Application>().startService(intent) }
+        // 2) reflect it in the UI immediately
         mask.tunnelState.setDisconnected()
         speedUp.value = 0
         speedDown.value = 0
         lastSpeedAt = 0
+        // 3) verify: if the VPN interface is still up after two seconds, force-stop the
+        //    service so Android drops the tun and the key icon disappears.
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(2000)
+            val stillUp = runCatching {
+                val cm = getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java)
+                cm.allNetworks.any {
+                    cm.getNetworkCapabilities(it)
+                        ?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+                }
+            }.getOrDefault(false)
+            if (stillUp) {
+                runCatching {
+                    val stop = android.content.Intent(getApplication(), MaskVpnService::class.java)
+                        .setAction(MaskVpnService.ACTION_STOP)
+                    getApplication<Application>().startService(stop)
+                }
+            }
+        }
     }
 
     fun refreshNetwork() {

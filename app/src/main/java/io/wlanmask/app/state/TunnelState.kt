@@ -11,7 +11,7 @@ enum class ConnectionState { IDLE, CONNECTING, CONNECTED, DISCONNECTED, ERROR }
 data class TunnelUiState(
     val connection: ConnectionState = ConnectionState.IDLE,
     val error: String? = null,
-    val stats: TunnelStats.Snapshot = TunnelStats.Snapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    val stats: TunnelStats.Snapshot = TunnelStats.Snapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
     val profileSummary: String = "",
 ) {
     val isBusy: Boolean get() = connection == ConnectionState.CONNECTING
@@ -102,3 +102,4 @@ class DnsQueryLog(private val capacity: Int = 120) {
         }
     }
 }
+

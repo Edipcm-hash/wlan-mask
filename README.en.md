@@ -41,6 +41,8 @@ ClientHello, resolves DNS over encrypted transports, and blocks ads and trackers
 | **Easter egg** | Hold the connect ring for **5 s** → ASCII pirate head with crossed swords + `STAY SAFE`. |
 | **PLAY WITH ME** | Tap the target colour among the balls; it speeds up every round. |
 | **Quick settings tile** | One-tap toggle from the notification shade. |
+| **Error report (LOG)** | Device, kernel switches, network/VPN state, DNS log, packet trace and an in-tunnel self test on one screen; COPY / SHARE / GitHub issue. |
+| **DNS-only safe mode** | If a device says PROTECTED but nothing loads: only DNS goes through the tunnel, internet keeps using the normal network. |
 | **Turkish + English** | Follows the system language. |
 
 ---
@@ -66,7 +68,7 @@ ClientHello, resolves DNS over encrypted transports, and blocks ads and trackers
 ## Install
 
 ```bash
-adb install -r WLanMask-1.1.0.apk
+adb install -r WLanMask-1.2.0.apk
 ```
 
 Grant the VPN prompt on first launch, then tap the **Connect** ring. Enable the PIN lock in
@@ -137,6 +139,18 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
+## Connected but no internet?
+
+Android 15 / some OEM kernels may not deliver userspace tunnel replies. Symptom: the home
+screen says `PROTECTED` and the key icon appears, but no site loads.
+
+1. Tap **LOG** on the home screen (a "CONNECTED, NO TRAFFIC" banner appears after 20 s).
+2. **GITHUB** opens a pre-filled issue with device, kernel switches, network/VPN state, DNS
+   log and the last 120 packets. **COPY** or **SHARE** also send it.
+3. Need internet right now? **Settings → COMPATIBILITY → DNS-ONLY SAFE MODE**: only DNS goes
+   through the tunnel, internet keeps using the normal network; ad blocking and encrypted DNS
+   keep working.
+
 ## Testing
 
 176 unit tests + a 195-item device checklist.
@@ -170,4 +184,5 @@ Issues and PRs are welcome. Collect logs with the steps in `docs/DEBUGGING.md`.
 ## License
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
 

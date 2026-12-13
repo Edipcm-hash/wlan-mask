@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.wlanmask.app.Logs
+import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.theme.MaskAccent
 import io.wlanmask.app.ui.theme.MaskBg
 import io.wlanmask.app.ui.theme.MaskDanger
@@ -51,6 +52,7 @@ fun TerminalScreen(
         Modifier
             .fillMaxSize()
             .background(MaskBg)
+            .screenInsets()
             .padding(horizontal = 14.dp),
     ) {
         Spacer(Modifier.height(18.dp))
@@ -112,3 +114,5 @@ fun TerminalScreen(
         Spacer(Modifier.height(12.dp))
     }
 }
+
+

@@ -1,6 +1,6 @@
 # W-Lan//Mask — 100 maddelik test raporu / 100-item test report
 
-**Sürüm:** 1.1.0 · **Tarih:** 2026-12-13 · **Ortam:** Android 15 (API 35) x86_64 emülatör,
+**Sürüm:** 1.2.0 · **Tarih:** 2026-12-13 · **Ortam:** Android 15 (API 35) x86_64 emülatör,
 JDK 21, Gradle 8.14.3
 
 ## Özet / Summary
@@ -190,4 +190,5 @@ cihaz üstü doğrulamaları kapsar.
 > Not: Emülatör çekirdeği `accept_local=0` olduğu için tünelin TCP yanıtları bu imajda
 > düşürülür; uygulama mantığı ve bayt düzeyi doğrulamalar yukarıdaki testlerle kanıtlanmıştır.
 > Ayrıntı ve çözüm: `docs/DEBUGGING.md`.
+
 

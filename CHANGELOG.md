@@ -1,5 +1,37 @@
 # Sürüm Notları
 
+## 1.2.0 — 2026-12-13
+
+Cihaz uyumluluğu ve hata raporlama odaklı sürüm.
+
+### Düzeltmeler
+
+- **Edge-to-edge (Android 15/Pixel)**: Üst çubuk artık durum çubuğunun altına taşmıyor.
+  Tüm ekranlar `statusBarsPadding` + `navigationBarsPadding` uyguluyor; "Bağlan", "SET",
+  "LOG" düğmeleri her cihazda dokunulabilir.
+- **Bağlantı kes** artık gerçekten kesiyor: servis `ACTION_STOP` alır, 2 saniye içinde VPN
+  arayüzü hâlâ ayaktaysa tekrar durdurma gönderilir; durum anında `DISCONNECTED` olur.
+- **Pixel/OEM çekirdekleri**: `tun` adresi ve DNS köprüsü için açık host rotaları eklendi;
+  sentezlenen yanıtların çekirdek tarafından teslim edilmesi iyileştirildi.
+
+### Yeni
+
+- **Hata raporu sistemi (LOG)**: cihaz/Android/kernel bilgisi, VPN ve ağ durumu, çekirdek
+  anahtarları (`accept_local`, `rp_filter`), ayarlar, DNS günlüğü, son 120 paketin izi ve
+  tünel içi kendi kendine test — tek ekranda. **COPY**, **SHARE** ve **GITHUB** (ön doldurulmuş
+  issue) düğmeleri.
+- **Paket izi**: tüneldeki son 120 paket (yön, protokol, adres, TCP bayrakları, seq/ack).
+- **"CONNECTED, NO TRAFFIC" uyarısı**: 20 saniye boyunca veri akmazsa ana ekranda çıkar ve
+  doğrudan rapora götürür.
+- **DNS-ONLY SAFE MODE**: yalnızca DNS tünele girer; internet normal ağdan akar. Cihazda
+  "PROTECTED ama hiçbir şey açılmıyor" durumunda cihazı çevrimdışı bırakmadan çalışan
+  güvenli mod. Reklam engelleme + şifreli DNS korunur.
+
+### Doğrulama
+
+- 176 birim testi, 0 hata.
+- Arayüz ve yeni LOG ekranı emülatörde doğrulandı.
+
 ## 1.1.0 — 2026-12-13
 
 Üç büyük eksik kapatıldı: UDP/QUIC taşıma, ECH/TLS 1.3 kayıt bölme ve istatistiksel trafik
@@ -57,4 +89,5 @@ atlatma tüneli; Nothing OS estetiğiyle yeniden tasarlandı.
 - IPv6 çıkışı yoktur; akışlar IPv4'e eşlenir.
 - Bazı çekirdeklerde `accept_local=0` nedeniyle yerel kaynaklı yanıtlar düşebilir
   (bkz. `docs/DEBUGGING.md`).
+
 

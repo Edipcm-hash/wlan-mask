@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.wlanmask.app.ui.glyph.DotMatrixText
 import io.wlanmask.app.ui.glyph.GlyphLogo
+import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.theme.MaskAccent
 import io.wlanmask.app.ui.theme.MaskBg
 import io.wlanmask.app.ui.theme.MaskLine
@@ -66,7 +67,8 @@ fun PinScreen(
         Modifier
             .fillMaxSize()
             .background(MaskBg)
-            .padding(horizontal = 28.dp),
+            .screenInsets()
+            .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(64.dp))
@@ -231,3 +233,5 @@ fun PinSetupPanel(onSave: (String) -> Unit, onCancel: () -> Unit) {
         )
     }
 }
+
+

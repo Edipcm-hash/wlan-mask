@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.wlanmask.app.content.ColorGame
 import io.wlanmask.app.ui.glyph.DotMatrixText
+import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.theme.MaskAccent
 import io.wlanmask.app.ui.theme.MaskBg
 import io.wlanmask.app.ui.theme.MaskLine
@@ -70,6 +71,7 @@ fun GameScreen(onBack: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(MaskBg)
+            .screenInsets()
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -156,3 +158,5 @@ fun GameScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(18.dp))
     }
 }
+
+

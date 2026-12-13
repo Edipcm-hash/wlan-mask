@@ -43,6 +43,8 @@ yazı yok.
 | **Easter egg** | Bağlan halkasına **5 sn** basılı tut → ASCII korsan kafası + çapraz kılıçlar + `STAY SAFE`. |
 | **PLAY WITH ME** | Renkli toplar arasından hedef rengi yakala; her turda hızlanır. |
 | **Hızlı ayar kutucuğu** | Bildirim panelinden tek dokunuş. |
+| **Hata raporu (LOG)** | Cihaz, kernel anahtarları, ağ/VPN durumu, DNS günlüğü, paket izi ve tünel testi tek ekranda; COPY / SHARE / GITHUB issue. |
+| **DNS-only güvenli mod** | Cihaz "PROTECTED ama hiçbir şey açılmıyor" derse: yalnızca DNS tünele girer, internet normal ağdan akar. |
 | **Türkçe + İngilizce** | Sistem diline göre. |
 
 ---
@@ -61,6 +63,10 @@ yazı yok.
 |---|---|
 | ![easter egg](docs/screenshots/easter-egg.png) | ![game](docs/screenshots/game.png) |
 
+| Hata raporu / Error report |
+|---|
+| ![error report](docs/screenshots/error-report.png) |
+
 ![PIN](docs/screenshots/pin-setup.png)
 
 ---
@@ -68,7 +74,7 @@ yazı yok.
 ## Kurulum
 
 ```bash
-adb install -r WLanMask-1.1.0.apk
+adb install -r WLanMask-1.2.0.apk
 ```
 
 İlk açılışta VPN izni istenir; **Bağlan** halkasına dokunun. PIN kilidi ayarlardan açılır.
@@ -138,7 +144,21 @@ Ayrıntılar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
-## Test
+## Bağlanıyor ama internet yok?
+
+Android 15 / bazı OEM çekirdekleri, kullanıcı alanı tünelinin yanıtlarını teslim etmeyebilir.
+Belirti: ana ekranda `PROTECTED` yazar ve bildirim simgesi çıkar ama hiçbir site açılmaz.
+Bu durumda:
+
+1. Ana ekranda **LOG** düğmesine basın (20 saniye sonra "CONNECTED, NO TRAFFIC" uyarısı da çıkar).
+2. **GITHUB** düğmesi cihaz, kernel anahtarları, ağ/VPN durumu, DNS günlüğü ve son 120 paketin
+   izini içeren raporu ön doldurulmuş bir issue olarak açar. **COPY** veya **SHARE** ile de
+   gönderebilirsiniz.
+3. Hemen internete ihtiyacınız varsa **Ayarlar → COMPATIBILITY → DNS-ONLY SAFE MODE**:
+   yalnızca DNS tünele girer, internet normal ağdan akar; reklam engelleme ve şifreli DNS
+   çalışmaya devam eder.
+
+
 
 176 birim testi + 195 maddelik cihaz kontrol listesi.
 
@@ -172,4 +192,5 @@ adımlarını izleyin.
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
 

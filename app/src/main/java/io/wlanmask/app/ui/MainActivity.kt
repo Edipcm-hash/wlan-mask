@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        EdgeToEdge.configure(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -74,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         "game" -> screen = Screen.GAME
                         "settings" -> screen = Screen.SETTINGS
                         "terminal" -> screen = Screen.TERMINAL
+                        "log", "report" -> screen = Screen.REPORT
                         "secret" -> secret = true
                         "test" -> {
                             testRunning = true
@@ -110,6 +112,7 @@ class MainActivity : ComponentActivity() {
                             onTerminal = { screen = Screen.TERMINAL },
                             onSettings = { screen = Screen.SETTINGS },
                             onGame = { screen = Screen.GAME },
+                            onReport = { screen = Screen.REPORT },
                             onRefreshNet = vm::refreshNetwork,
                             onLock = vm::lockNow,
                             onRunTest = {
@@ -129,6 +132,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { screen = Screen.HOME },
                             onClear = vm::clearLogs,
                         )
+                        Screen.REPORT -> io.wlanmask.app.ui.screens.ReportScreen(onBack = { screen = Screen.HOME })
                         Screen.SETTINGS -> SettingsScreen(
                             state = state,
                             onBack = { screen = Screen.HOME },
@@ -184,7 +188,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra(EXTRA_DEBUG_SCREEN)?.let { debugScreen.value = it }
     }
 
-    private enum class Screen { HOME, TERMINAL, SETTINGS, GAME }
+    private enum class Screen { HOME, TERMINAL, SETTINGS, GAME, REPORT }
 
     companion object {
         const val EXTRA_START_ON_OPEN = "start_on_open"

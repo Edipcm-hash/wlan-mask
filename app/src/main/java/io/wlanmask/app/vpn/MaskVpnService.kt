@@ -77,7 +77,13 @@ class MaskVpnService : VpnService() {
                 .setSession("W-Lan//Mask")
                 .setMtu(MTU)
                 .addAddress(TUN_V4, 32)
-                .addRoute("0.0.0.0", 0)
+                // DNS-only fallback keeps the device online even when the userspace TCP
+                // stack cannot deliver replies on a specific OEM kernel.
+                .addRoute(if (settings.dnsOnlyMode) TUN_DNS_V4 else "0.0.0.0", if (settings.dnsOnlyMode) 32 else 0)
+                // Kernel delivery of synthesised replies depends on a host route for the
+                // tun address on some OEM kernels (Pixel/Android 15). Add it explicitly.
+                .addRoute(TUN_V4, 32)
+                .addRoute(TUN_DNS_V4, 32)
                 // DNS replies come from the bridge address inside the same /24 so the
                 // kernel routes them into the tun instead of treating them as on-link.
                 .addRoute("10.7.0.0", 24)
@@ -108,7 +114,7 @@ class MaskVpnService : VpnService() {
                 runCatching { builder.addDisallowedApplication(packageName) }
             }
 
-            if (settings.killSwitch || settings.paranoidBlocking) builder.setBlocking(true)
+            if ((settings.killSwitch || settings.paranoidBlocking) && !settings.dnsOnlyMode) builder.setBlocking(true)
 
             val pfd = builder.establish() ?: run {
                 fail(getString(R.string.err_vpn_denied))
@@ -334,3 +340,5 @@ class MaskVpnService : VpnService() {
         }
     }
 }
+
+
