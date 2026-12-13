@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">W-Lan//Mask</string>
+    <string name="app_tagline">WIRELESS / MASKED / YOURS</string>
+
+    <string name="tile_label">W-Lan//Mask</string>
+    <string name="tile_connecting">W-Lan//Mask: connecting…</string>
+    <string name="tile_connected">W-Lan//Mask: on</string>
+    <string name="tile_disconnected">W-Lan//Mask: off</string>
+
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_close">Close</string>
+
+    <string name="status_idle">STANDBY</string>
+    <string name="status_connecting">ESTABLISHING</string>
+    <string name="status_connected">PROTECTED</string>
+    <string name="status_disconnected">DISCONNECTED</string>
+    <string name="status_error">ERROR: %1$s</string>
+
+    <string name="vpn_notification_channel">Tunnel status</string>
+    <string name="vpn_notification_channel_desc">Shown while the mask is active</string>
+    <string name="vpn_notification_title">W-Lan//Mask active</string>
+    <string name="vpn_notification_text">Traffic is masked on-device</string>
+    <string name="vpn_notification_text_stats">↑ %1$s  ↓ %2$s</string>
+    <string name="vpn_notification_stop">Stop</string>
+
+    <string name="perm_notification_title">Notification permission</string>
+    <string name="perm_notification_body">Required to show the tunnel status.</string>
+
+    <string name="err_vpn_denied">VPN permission denied</string>
+    <string name="err_host_required">Server address is required</string>
+    <string name="err_port_invalid">Invalid port</string>
+    <string name="err_doh_url">Invalid DoH URL</string>
+    <string name="err_generic">Unexpected error</string>
+
+    <string name="cd_connect">Start tunnel</string>
+    <string name="cd_disconnect">Stop tunnel</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+</resources>

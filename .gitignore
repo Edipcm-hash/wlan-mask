@@ -1,0 +1,25 @@
+# Build artefacts
+build/
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Signing material — never commit your own keystore
+keystore.properties
+*.keystore
+*.jks
+
+# Release binaries (published as GitHub release assets, not source)
+releases/
+*.apk
+*.aab
+
+# Tooling scratch
+.tools/
+*.log

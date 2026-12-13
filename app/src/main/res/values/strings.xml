@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">W-Lan//Mask</string>
+    <string name="app_tagline">KABLOSUZ / MASKELİ / SENİN</string>
+
+    <string name="tile_label">W-Lan//Mask</string>
+    <string name="tile_connecting">W-Lan//Mask: bağlanıyor…</string>
+    <string name="tile_connected">W-Lan//Mask: açık</string>
+    <string name="tile_disconnected">W-Lan//Mask: kapalı</string>
+
+    <string name="action_connect">Bağlan</string>
+    <string name="action_disconnect">Bağlantıyı kes</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_reset">Sıfırla</string>
+    <string name="action_apply">Uygula</string>
+    <string name="action_close">Kapat</string>
+
+    <string name="status_idle">BEKLEMEDE</string>
+    <string name="status_connecting">KURULUYOR</string>
+    <string name="status_connected">KORUMALI</string>
+    <string name="status_disconnected">BAĞLANTI KESİLDİ</string>
+    <string name="status_error">HATA: %1$s</string>
+
+    <string name="vpn_notification_channel">Tünel durumu</string>
+    <string name="vpn_notification_channel_desc">Maske etkinken gösterilir</string>
+    <string name="vpn_notification_title">W-Lan//Mask etkin</string>
+    <string name="vpn_notification_text">Trafik cihaz üzerinde maskeleniyor</string>
+    <string name="vpn_notification_text_stats">↑ %1$s  ↓ %2$s</string>
+    <string name="vpn_notification_stop">Durdur</string>
+
+    <string name="perm_notification_title">Bildirim izni</string>
+    <string name="perm_notification_body">Tünel durumunu göstermek için gerekli.</string>
+
+    <string name="err_vpn_denied">VPN izni verilmedi</string>
+    <string name="err_host_required">Sunucu adresi gerekli</string>
+    <string name="err_port_invalid">Geçersiz port</string>
+    <string name="err_doh_url">Geçersiz DoH URL’si</string>
+    <string name="err_generic">Beklenmeyen hata</string>
+
+    <string name="cd_connect">Tüneli başlat</string>
+    <string name="cd_disconnect">Tüneli durdur</string>
+    <string name="cd_back">Geri</string>
+    <string name="cd_settings">Ayarlar</string>
+</resources>
