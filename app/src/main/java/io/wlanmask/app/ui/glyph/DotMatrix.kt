@@ -1,7 +1,7 @@
 package io.wlanmask.app.ui.glyph
 
 /**
- * Tiny 5x7 dot-matrix font with a Nothing-OS style renderer.
+ * Tiny 5x7 dot-matrix font with a Mono-Grid style renderer.
  *
  * Every glyph is stored as 7 rows of 5 bits (bit 0 = leftmost column), which makes
  * the whole font a single small IntArray and lets the renderer be unit tested

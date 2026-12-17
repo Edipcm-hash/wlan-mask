@@ -1,10 +1,10 @@
 # Gizlilik Politikası
 
-**Son güncelleme:** 2026-12-13 · **Sürüm:** 1.0.0
+**Son güncelleme:** 2026-12-18 · **Sürüm:** 1.3.0
 
 ## Kısa özet
 
-Aegis Tunnel hiçbir kişisel veri toplamaz, saklamaz veya iletmez. Uygulamanın sunucusu yoktur;
+W-Lan//Mask hiçbir kişisel veri toplamaz, saklamaz veya iletmez. Uygulamanın sunucusu yoktur;
 tüm işlem cihazınızda gerçekleşir.
 
 ## 1. Toplanan veriler
@@ -25,6 +25,7 @@ tüm işlem cihazınızda gerçekleşir.
 | DNS sorgu günlüğü | Uygulama içi tanılama listesi | Yalnızca bellekte; uygulama kapanınca silinir |
 | Trafik sayaçları | Durum ekranı | Yalnızca bellekte |
 | Hata ayıklama günlükleri | Sorun giderme | Yalnızca bellekte (en fazla 400 satır) |
+| Hata raporu | Sorun giderme | Yalnızca siz COPY/SHARE/GITHUB yaptığınızda oluşturulur; cihazda kalır |
 
 Proxy parolası cihazda saklanır (DataStore) ancak hiçbir yere gönderilmez; yalnızca sizin
 belirttiğiniz proxy sunucusuna kimlik doğrulama için kullanılır.
@@ -35,9 +36,13 @@ belirttiğiniz proxy sunucusuna kimlik doğrulama için kullanılır.
 |---|---|---|
 | DNS sorguları | Seçtiğiniz DoT/DoH sağlayıcısı | TLS (DoT) veya HTTPS (DoH) |
 | TCP akışları | Doğrudan modda hedef sunucu; proxy modunda sizin proxy'niz | Uygulama protokolüne bağlı (HTTPS uçtan uca) |
+| UDP akışları (QUIC/WebRTC) | Doğrudan modda hedef sunucu; SOCKS5'te sizin proxy'niz | Uygulama protokolüne bağlı |
+| ISS/IP bilgisi | `ipapi.co`, `ipinfo.io`, `ip-api.com` | HTTPS (ip-api.com HTTP) |
 | Yedek düz DNS | Yalnızca siz açtıysanız 1.1.1.1 / 8.8.8.8 / 9.9.9.9 | Yok — varsayılan kapalı |
 
-Uygulama, sizin yapılandırdığınız hedefler dışında hiçbir sunucuya bağlanmaz.
+Uygulama, yapılandırdığınız hedefler (DNS sağlayıcısı, proxy) ve bilgi paneli için yapılan
+ISS/IP sorgusu dışında bir sunucuya bağlanmaz. Bu sorgu yalnızca genel IP/ISS bilgisini
+döndürür; hesap, kimlik veya kullanım geçmişi gönderilmez.
 
 ## 4. İzinler
 

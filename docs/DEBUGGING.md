@@ -1,43 +1,62 @@
-# Hata Ayıklama ve Bilinen Sorunlar
+# Hata Ayıklama
 
-## Günlük toplama
+## Önce hata raporu
+
+**Ana ekran → LOG** ekranı cihaz/kernel bilgisini, VPN ve ağ durumunu, son 120 paketin
+izini, DNS günlüğünü ve tünel içi testi tek raporda toplar:
+
+- **COPY** — raporu panoya kopyalar.
+- **SHARE** — rapor dosyasını paylaşır.
+- **GITHUB** — raporu önceden doldurulmuş bir issue açar.
+
+20 saniye boyunca veri akmazsa ana ekranda "CONNECTED, NO TRAFFIC" uyarısı çıkar.
+
+## Günlükler
+
+Sürüm derlemesi ayrıntılı günlükleri logcat'e yazmaz; uygulama içi **LIVE** / **LOG**
+ekranlarını kullanın. Hata ayıklama için debug APK derleyin (`./gradlew assembleDebug`):
 
 ```bash
-adb logcat -c
-adb logcat -s Aegis:D Aegis:I Aegis:W Aegis:E AndroidRuntime:E
+adb logcat | grep WLM/                 # macOS / Linux / Git Bash
+adb logcat | Select-String 'WLM/'      # Windows PowerShell
 ```
 
-Sürüm derlemesinde ayrıntılı günlükler kapalıdır; hata ayıklama için `debug` APK kullanın.
+## Kendi kendine test
 
-## Cihaz üstü kendini test
-
-Uygulamada **Bağlantı testi → Test et** veya:
+**Ana ekran → TEST** veya:
 
 ```bash
-adb shell am broadcast -a io.aegis.tunnel.RUN_TEST \
-  -n io.aegis.tunnel/.diagnostics.TestBroadcastReceiver
+adb shell am broadcast \
+  -a io.wlanmask.app.RUN_TEST \
+  -n io.wlanmask.app/.diagnostics.TestBroadcastReceiver
 ```
 
-Test, VPN ağına bağlanıp sırayla TCP/TLS (1.1.1.1:443), DNS ve SNI yolunu doğrular.
+Uygulama artık VPN'in içindedir; TEST kendi soketleriyle tünelden geçerek sırayla
+TCP/TLS (1.1.1.1:443), DNS ve SNI yolunu doğrular. Sonuçlar uygulama içi logda ve
+`Tcp/TLS`, `DNS`, `SNI split` satırlarında görünür.
 
 ## Sık karşılaşılan durumlar
 
-### 1. Tünel kuruluyor ama hiçbir uygulama internete çıkamıyor
+### Bağlandı ama internet yok
 
-**Belirti:** `adb shell dumpsys connectivity` VPN ağını `CONNECTED` gösterir; `tun0` üzerinde
-giden SYN paketleri görülür, ancak istemci ACK göndermez.
+1.3.0'da bu belirtinin iki kök nedeni düzeltildi:
 
-**Neden:** Linux, kaynak ve hedef adresi *yerel* olan paketleri `accept_local=0` iken düşürür.
-Bazı emülatör çekirdekleri ve özel ROM'lar bu ayarla gelir.
+- Sentezlenen TCP segmentlerinde (SYN-ACK/ACK/RST/FIN) kaynak/hedef IP sırası tersti.
+- `tun` fd'sinin kopyası GC ile kapanınca okuyucu ölüyor, VPN bağlı kalıp trafiği yutuyordu.
 
-**Kontrol:**
+Hâlâ görürseniz **LOG → GITHUB** raporunu gönderin. Hızlı çözüm için
+**Ayarlar → COMPATIBILITY → DNS-ONLY SAFE MODE**: yalnızca DNS tünele girer, internet
+normal ağdan akar; reklam engelleme ve şifreli DNS çalışmaya devam eder.
+
+Bazı emülatör/özel ROM çekirdekleri `accept_local=0` ile yerel kaynaklı paketleri düşürür:
 
 ```bash
 adb shell cat /proc/sys/net/ipv4/conf/tun0/accept_local
 adb shell cat /proc/sys/net/ipv4/conf/all/accept_local
 ```
 
-**Çözüm (root):**
+Uygulama `tun` adresini `10.7.0.5`, DNS köprüsünü `10.7.0.2` yapar; kaynak ve hedef
+ayrıştığı için bu ayar normalde sorun olmaz. Root varsa geçici olarak:
 
 ```bash
 adb root
@@ -45,36 +64,29 @@ adb shell 'echo 1 > /proc/sys/net/ipv4/conf/all/accept_local'
 adb shell 'echo 1 > /proc/sys/net/ipv4/conf/tun0/accept_local'
 ```
 
-**Kalıcı çözüm:** Uygulama `tun` adresini `10.7.0.5`, DNS köprüsünü `10.7.0.2` yapar; böylece
-kaynak ve hedef ayrışır. Yine de sorun sürüyorsa cihaz çekirdeği bu korumayı zorluyor olabilir;
-o cihazda tünelin çalışması için root ile sysctl veya özel bir çekirdek gerekir.
+### DNS çözülmüyor
 
-### 2. DNS çözülmüyor
+- Özel DoH URL'sinin `https://` ile başladığını ve cihazdan erişilebilir olduğunu kontrol edin.
+- Kurumsal ağ 443/853 portlarını engelliyor olabilir; "DoH başarısız olursa ağ DNS'ine düş"
+  seçeneğini açın (gizlilikten ödün verir).
+- Android "Özel DNS" ayarı Otomatik ise sistem 853 portunu yoklar; W-Lan//Mask bu yoklamayı
+  gerçek bir DoT sunucusuna yönlendirir. Sorun sürerse özel DNS'i kapatın.
 
-- **Özel/yerel DNS:** Özel DoH URL'sinin `https://` ile başladığından ve cihazdan erişilebilir
-  olduğundan emin olun.
-- **Kurumsal ağ:** DoH/DoT portları (443/853) engellenmiş olabilir. "DoH başarısız olursa ağ
-  DNS'ine düş" seçeneğini açın (gizlilikten ödün verir).
-- **Özel DNS (Private DNS):** Android'in "Özel DNS" ayarı `Otomatik` ise sistem 853 portunu
-  yoklar; Aegis bu yoklamayı gerçek bir DoT sunucusuna yönlendirir. Sorun sürerse özel DNS'i
-  kapatın.
+### Bazı siteler açılmıyor
 
-### 3. Bazı siteler açılmıyor, diğerleri açılıyor
-
-- **QUIC/HTTP3:** UDP engeli açıksa tarayıcı TCP'ye düşer; kapalıysa bazı siteler UDP
-  gerektirebilir. "DNS dışındaki UDP trafiğini engelle" seçeneğini deneyin.
+- **QUIC/HTTP3:** UDP engeli açıksa tarayıcı TCP'ye düşer; bazı siteler UDP gerektirebilir.
 - **SNI bölme yetmiyor:** Filtre TLS'i sonlandırıyorsa (kurumsal proxy) bölme işe yaramaz;
   SOCKS5 profili kullanın.
 
-### 4. Uygulama arka planda duruyor
+### Uygulama arka planda duruyor
 
-Android pil optimizasyonu VPN servisini sonlandırabilir. Ayarlar → Uygulamalar → Aegis Tunnel →
-Pil → **Kısıtlanmamış** seçin.
+Android pil optimizasyonu VPN servisini sonlandırabilir. Ayarlar → Uygulamalar →
+**W-Lan//Mask** → Pil → **Kısıtlanmamış** seçin.
 
-### 5. Aynı anda başka VPN
+### Aynı anda başka VPN
 
-Android tek VPN'e izin verir. Başka bir VPN açıldığında Aegis `onRevoke()` alır ve durur;
-kill switch açıksa trafik bloke kalır.
+Android tek VPN'e izin verir. Başka bir VPN açıldığında W-Lan//Mask `onRevoke()` alır ve
+durur; kill switch açıksa trafik bloke kalır.
 
 ## Performans ipuçları
 
@@ -83,7 +95,7 @@ kill switch açıksa trafik bloke kalır.
 | Yüksek gecikme | Parçalar arası gecikmeyi 0 ms yapın; `SNI` stratejisinde kalın. |
 | Yavaş indirme | `RANDOM` yerine `SNI` veya `RECORD` kullanın (daha az segment). |
 | Sık kopma | UDP engelini açın; DNS yedeğini açın. |
-| Pil tüketimi | "Açılışta başlat" kapalıysa gereksiz yeniden bağlanma olmaz; ekran kapalıyken tünel açık kalır. |
+| Pil tüketimi | "Açılışta başlat" kapalıysa gereksiz yeniden bağlanma olmaz. |
 
 ## Günlükten teşhis
 

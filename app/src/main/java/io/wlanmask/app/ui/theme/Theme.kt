@@ -10,14 +10,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Nothing-OS inspired: pure black, white type, red glyph accent.
+// Mono-Grid: pure black, white type, red glyph accent.
 val MaskBg = Color(0xFF000000)
 val MaskSurface = Color(0xFF0A0A0A)
 val MaskSurfaceHigh = Color(0xFF141414)
 val MaskLine = Color(0xFF222222)
 val MaskText = Color(0xFFF2F2F2)
 val MaskMuted = Color(0xFF7A7A7A)
-val MaskAccent = Color(0xFFD71921)   // Nothing red
+val MaskAccent = Color(0xFFD71921)   // Mono-Grid red
 val MaskAccentDim = Color(0xFF5C0B0F)
 val MaskGreen = Color(0xFF3DDC97)
 val MaskWarn = Color(0xFFFFC857)
@@ -41,7 +41,7 @@ val MaskColors = darkColorScheme(
     onError = MaskBg,
 )
 
-/** Nothing OS uses a single dot-matrix display face and a mono text face. */
+/** Mono-Grid uses a single dot-matrix display face and a mono text face. */
 private val MaskTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.Monospace,
@@ -104,6 +104,6 @@ fun MaskTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = MaskColors, typography = MaskTypography, content = content)
 }
 
-/** Uppercase label with wide tracking, the signature Nothing caption. */
+/** Uppercase label with wide tracking, the signature Mono-Grid caption. */
 @Composable
 fun captionStyle() = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp)

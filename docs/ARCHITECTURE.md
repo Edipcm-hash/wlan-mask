@@ -1,6 +1,6 @@
 # Mimari
 
-Aegis Tunnel üç katmandan oluşur: **Android kabuğu**, **kullanıcı alanı ağ yığını** ve
+W-Lan//Mask üç katmandan oluşur: **Android kabuğu**, **kullanıcı alanı ağ yığını** ve
 **DPI/DNS politikaları**. Hiçbir katman root, native kütüphane veya harici daemon gerektirmez.
 
 ## 1. Android kabuğu
@@ -9,23 +9,29 @@ Aegis Tunnel üç katmandan oluşur: **Android kabuğu**, **kullanıcı alanı a
 |---|---|
 | `ui.MainActivity` | Compose girişi, VPN izni akışı, kendini test etme |
 | `ui.MainViewModel` | Ayar deposu, tünel durumu, DNS günlüğü |
-| `vpn.AegisVpnService` | `VpnService.Builder` ile `tun` kurulumu, bildirim, yaşam döngüsü |
+| `vpn.MaskVpnService` | `VpnService.Builder` ile `tun` kurulumu, bildirim, yaşam döngüsü |
 | `qs.QuickToggleService` | Hızlı ayar kutucuğu |
 | `vpn.BootReceiver` | Açılışta otomatik başlatma |
 | `data.SettingsRepository` | DataStore üzerinde sürüm toleranslı ayar kodlaması |
 
-`tun` yapılandırması (`AegisVpnService`):
+`tun` yapılandırması (`MaskVpnService`):
 
 ```
 addAddress("10.7.0.5", 32)      // istemci kaynak adresi
-addRoute("0.0.0.0", 0)          // tüm IPv4 trafiği
-addRoute("10.7.0.0", 24)        // DNS köprüsü yanıtları
+addRoute("0.0.0.0", 0)          // tüm IPv4 trafiği (DNS-only modda 10.7.0.2/32)
+addRoute("10.7.0.5", 32)        // tun adresi
+addRoute("10.7.0.2", 32)        // DNS köprüsü
+addRoute("10.7.0.0", 24)        // DNS yanıtları için /24
 addDnsServer("10.7.0.2")        // sanal çözümleyici
-addDisallowedApplication(self)  // kendi DoH/DoT trafiğimiz tünele girmesin
+// Uygulama VPN dışında bırakılmaz; iç soketler (DoT, DoH, UDP, üst akış TCP) protect() edilir.
 ```
 
 `10.7.0.5` bilinçli olarak `10.7.0.2`'den farklıdır: Linux yerel kaynaklı paketleri
 (`accept_local=0`) düşürebilir; kaynak ve hedef adresi ayırmak bu tuzağı hafifletir.
+
+Tünelin `tun` tanımlayıcısı yalnızca VpnService'e aittir; `TunnelCore` onu ödünç kullanır
+ve durdurma sırasında kapatmaz. Okuyucu beklenmedik biçimde ölürse servis VPN'i kendisi
+kapatır; böylece "PROTECTED ama trafik yok" durumu kalmaz.
 
 ## 2. Kullanıcı alanı ağ yığını (`core`, `net`)
 
@@ -33,12 +39,15 @@ addDisallowedApplication(self)  // kendi DoH/DoT trafiğimiz tünele girmesin
 TunnelCore.readLoop()
    └─ Ip.parse()                  IPv4/IPv6 başlık ayrıştırma, uzantı başlıkları
        ├─ Tcp.parse() ─▶ TcpRelay  akış başına gerçek soket + sentetik TCP
-       └─ UDP:53    ─▶ DnsResolver ─▶ DoT/DoH
+       ├─ UDP:53    ─▶ DnsResolver ─▶ DoT/DoH
+       └─ UDP       ─▶ UdpForwarder ─▶ doğrudan soket / SOCKS5 UDP ASSOCIATE
 ```
 
 ### TcpRelay
 
 - **El sıkışma**: istemci SYN → gerçek soket bağlanır → SYN-ACK sentezlenir.
+- **Yön**: istemciye giden tüm segmentler (SYN-ACK, ACK, RST, FIN, yeniden iletim)
+  `sunucu → istemci` IP/port sırasıyla üretilir; `TcpRelayDirectionTest` bunu korur.
 - **Giden veri**: istemci yükü doğrudan sokete yazılır. Yalnızca **ilk** yük
   `ClientHelloSplitter.plan()` üzerinden yeniden segmentlenir.
 - **Gelen veri**: soketten okunan baytlar `mss` boyutunda segmentlere bölünüp `tun`'a yazılır;
@@ -52,10 +61,11 @@ TunnelCore.readLoop()
 | Yardımcı | Not |
 |---|---|
 | `Ip.checksum` | RFC 1071, pseudo-header dahil |
+| `Ip.pseudoHeaderSum` | IPv4 ve IPv6 için adresin tamamını kapsar |
 | `Tcp.lt/le/gt/ge` | RFC 1982 unsigned 32-bit karşılaştırma |
 | `Ip.parse` | IPv4 parçalı paketleri reddeder; IPv6 uzantı başlıklarını atlar |
 
-## 3. DPI ve DNS politikaları (`dpi`, `dns`)
+## 3. DPI, DNS ve trafik politikaları (`dpi`, `dns`, `net`)
 
 ### ClientHelloSplitter
 
@@ -68,37 +78,50 @@ Gerçek bir TLS ClientHello üzerinde:
 5. Parçalar arasında isteğe bağlı gecikme uygulanır (`fragmentDelayMs`).
 
 `plan()` saf bir fonksiyondur ve birim testlerle korunur (`ClientHelloSplitterTest`).
+Sonraki şifreli TLS 1.3 kayıtları `TlsRecordSplitter` ile ayrı segmentlere bölünür;
+`trafficMasking` segment boyutu ve zamanlamayı rastgeleleştirir. ECH (`0xFE0D`) algılanır
+ve isteğe bağlı ECHConfigList ile dış ECH uzantısı enjekte edilir.
 
 ### DnsResolver
 
-- **DoT**: `one.one.one.one:853`, TLS + SNI, 6 s zaman aşımı. İki başarısızlıktan sonra 60 s
-  devre dışı bırakılır.
-- **DoH**: RFC 8484 `application/dns-message`, OkHttp, 10 s.
+- **DoT**: sağlayıcı IP'sine bağlanır, SNI + sertifika ana makine doğrulaması yapar, 6 s
+  zaman aşımı; iki başarısızlıktan sonra 60 s devre dışı bırakılır.
+- **DoH**: RFC 8484 `application/dns-message`, OkHttp, 10 s. Sağlayıcı adları sabit
+  önyükleme IP'leriyle çözülür; özel DoH adı alttaki ağ üzerinden çözülür.
 - **Yedek**: yalnızca kullanıcı izin verdiyse ve proxy profili yoksa düz UDP (1.1.1.1, 8.8.8.8, 9.9.9.9).
 - **Önbellek**: TTL'e saygılı, 1024 kayıt.
 - **AAAA filtresi**: IPv4 yanıtı varken AAAA kayıtları çıkarılır (çift yığın kara deliğini önler).
 - **DomainTable**: çözülen IP → hostname eşlemesi; SOCKS5'te uzaktan DNS ve
   IPv6→IPv4 eşlemede kullanılır.
+- **Reklam engelleme**: `DomainBlockList` gömülü `base.txt` (328 kural) ve PARANOID modunda
+  `aggressive.txt`; alan adı ve alt alan adları `NXDOMAIN` ile engellenir, sorgu dışarı çıkmaz.
+
+### UDP, QUIC, WebRTC ve torrent
+
+- Doğrudan profil: akış başına korumalı `DatagramSocket` (`UdpForwarder`).
+- SOCKS5: RFC 1928 §7 **UDP ASSOCIATE**; hedef adı proxy çözer, yerel DNS sızıntısı olmaz.
+- HTTP CONNECT: UDP taşınamaz; QUIC TCP'ye düşer.
+- Torrent: 1 MiB soket tamponları, TCP batching (`TCP_NODELAY` kapalı) ve keep-alive.
 
 ## 4. İş parçacıkları
 
 | Havuz | Amaç |
 |---|---|
-| `aegis-tun` | Tek okuyucu; paket ayrıştırma |
-| `aegis-connect` (8) | Soket bağlantı kurulumu, IPv6 çözümü |
-| `aegis-tcp-read` | Akış başına gelen veri döngüsü |
-| `aegis-drain` | Akış başına giden yazma döngüsü |
-| `aegis-sched` | 1 s'lik yeniden iletim/zaman aşımı tikleri, parça gecikmeleri |
-| `aegis-dns` (4) | DoT/DoH çözümleme |
+| `mask-tun` | Tek okuyucu; paket ayrıştırma |
+| `mask-connect` (8) | Soket bağlantı kurulumu, IPv6 çözümü |
+| `mask-tcp-read` | Akış başına gelen veri döngüsü |
+| `mask-drain` | Akış başına giden yazma döngüsü |
+| `mask-sched` | 1 s'lik yeniden iletim/zaman aşımı tikleri, parça gecikmeleri |
+| `mask-dns` (4) | DoT/DoH çözümleme |
+| `mask-udp-rx`, `mask-udp-ctl` | UDP akışları ve SOCKS5 UDP kontrolü |
 
 Eşzamanlılık `TcpRelay` içindeki tek bir monitör (`lock`) ile korunur; `tun` yazımı ayrı bir
 kilit altında atomiktir.
 
 ## 5. Test stratejisi
 
-- `PacketTest` — IP/TCP ayrıştırma, sağlama toplamı, dizi aritmetiği.
+- `PacketTest` — IP/TCP ayrıştırma, sağlama toplamı, dizi aritmetiği, IPv6 pseudo-header.
 - `SynAckTest` — sentetik SYN-ACK'in bayt düzeyinde doğrulanması.
-- `ClientHelloSplitterTest` — gerçek ClientHello üretimi, SNI bulma, tüm stratejiler,
-  bayt akışının korunması.
+- `TcpRelayDirectionTest` — SYN-ACK/ACK/FIN yönü, istemci verisinin yankılanmaması.
+- `ClientHelloSplitterTest`, `TlsRecordSplitterTest`, `TlsEchTest`, `Socks5UdpRelayTest`.
 - Cihaz üstü: `diagnostics.TunnelSelfTest` (DNS, TCP/TLS, SNI) ve `RUN_TEST` yayını.
-

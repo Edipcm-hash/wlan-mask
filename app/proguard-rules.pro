@@ -1,5 +1,4 @@
-# Aegis Tunnel - keep the app's own model classes (reflection-free, but safe defaults).
--keep class io.aegis.tunnel.** { *; }
+# W-Lan//Mask — app model classes are reflection-free; only silence optional TLS providers.
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn org.conscrypt.**

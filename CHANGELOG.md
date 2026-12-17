@@ -45,6 +45,11 @@ Gerçek cihazda (Pixel 10 Pro XL, Android 17, Vodafone TR hücresel + WiFi) bulu
   - Bağlantı kes: VPN arayüzü kalktı, anahtar simgesi kayboldu.
   - LOG: rapor + kendi kendine test tünel içinden üretildi.
 
+### Dokümantasyon
+
+- README (TR/EN) sadeleştirildi; **Mono-Grid** arayüz adı, yeni banner ve gerçek cihaz ekran görüntüleri eklendi.
+- `docs/` altındaki eski adlandırmalar güncellendi; test raporu sadeleştirildi.
+
 ## 1.2.0 — 2026-12-13
 
 Cihaz uyumluluğu ve hata raporlama odaklı sürüm.
@@ -101,7 +106,7 @@ maskeleme. 176 birim testi, 195 maddelik cihaz kontrol listesi.
 ## 1.0.0 — 2026-12-13
 
 **W-Lan//Mask** olarak ilk kararlı sürüm. Sunucusuz, tamamen cihaz üzerinde çalışan DPI
-atlatma tüneli; Nothing OS estetiğiyle yeniden tasarlandı.
+atlatma tüneli; Mono-Grid arayüzüyle yeniden tasarlandı.
 
 ### Yeni
 

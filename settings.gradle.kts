@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AegisTunnel"
+rootProject.name = "WLanMask"
 include(":app")
