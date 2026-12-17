@@ -80,7 +80,7 @@ Gerçek bir TLS ClientHello üzerinde:
 `plan()` saf bir fonksiyondur ve birim testlerle korunur (`ClientHelloSplitterTest`).
 Sonraki şifreli TLS 1.3 kayıtları `TlsRecordSplitter` ile ayrı segmentlere bölünür;
 `trafficMasking` segment boyutu ve zamanlamayı rastgeleleştirir. ECH (`0xFE0D`) algılanır
-ve isteğe bağlı ECHConfigList ile dış ECH uzantısı enjekte edilir.
+ve terminalde bağlantı başına raporlanır; uygulama kendisi ECH enjekte etmez.
 
 ### DnsResolver
 

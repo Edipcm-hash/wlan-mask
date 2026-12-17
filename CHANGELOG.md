@@ -93,9 +93,8 @@ maskeleme. 176 birim testi, 195 maddelik cihaz kontrol listesi.
   profili üzerinden taşınıyor; hostname hedefler proxy'de çözülür, yerel DNS sızıntısı yok.
 - **Doğrudan UDP**: akış başına korumalı `DatagramSocket`; QUIC/WebRTC doğrudan modda da
   çalışır. 120 sn boşta kalma temizliği, 64 akış sınırı.
-- **ECH algılama ve enjeksiyon**: ClientHello'daki `0xFE0D` uzantısı algılanır, terminalde
-  bağlantı başına `ECH` / `no-ECH` raporlanır; geçerli ECHConfigList ile dış ECH uzantısı
-  enjekte edilir (handshake + kayıt uzunlukları yeniden hesaplanır).
+- **ECH algılama**: ClientHello'daki `0xFE0D` uzantısı algılanır, terminalde bağlantı
+  başına `ECH` / `no-ECH` raporlanır.
 - **TLS 1.3 kayıt bölme**: ClientHello sonrası şifreli kayıtlar ayrı TCP segmentlerine bölünür.
 - **Trafik maskeleme**: segment boyutu ve segmentler arası gecikme rastgeleleştirilir
   (LIGHT / AGGRESSIVE); istatistiksel DPI parmak izine karşı.
