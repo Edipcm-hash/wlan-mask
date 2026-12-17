@@ -31,7 +31,8 @@ object Logs {
         counter.incrementAndGet()
         if (!enabled && level == 'D') return
         val line = Line(System.currentTimeMillis(), level, tag, msg)
-        if (BuildConfig.DEBUG) android.util.Log.println(level.code, "WLM/$tag", msg)
+        // android.util.Log is a stub in plain JVM unit tests; never let logging break a test.
+        if (BuildConfig.DEBUG) runCatching { android.util.Log.println(level.code, "WLM/$tag", msg) }
         synchronized(ring) {
             if (ring.size >= CAPACITY) ring.removeFirst()
             ring.addLast(line)

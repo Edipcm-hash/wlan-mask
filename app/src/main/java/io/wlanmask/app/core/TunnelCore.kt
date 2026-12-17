@@ -33,16 +33,20 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class TunnelCore(
     private val settings: TunnelSettings,
-    private val tunFd: Int,
+    /** The VpnService's tun descriptor. The service owns it and closes it on stop(). */
+    private val tun: android.os.ParcelFileDescriptor,
     private val protectSocket: (Socket) -> Boolean,
     private val protectDatagram: (DatagramSocket) -> Boolean,
     private val stats: TunnelStats,
     private val onDns: (DnsResult) -> Unit,
+    /** Resolve via the underlying (non-VPN) network; used only to bootstrap DoH hosts. */
+    private val bootstrapDns: ((String) -> Array<InetAddress>?)? = null,
+    /** Called when the reader loop dies unexpectedly so the service can tear down. */
+    private val onFatal: () -> Unit = {},
 ) : RelayEngine, PacketSink {
 
-    private val input: FileInputStream
-    private val output: FileOutputStream
-    private var fileDescriptor: android.os.ParcelFileDescriptor? = null
+    private val input = FileInputStream(tun.fileDescriptor)
+    private val output = FileOutputStream(tun.fileDescriptor)
     private val writeLock = Any()
     private val running = AtomicBoolean(false)
     private var readerThread: Thread? = null
@@ -57,6 +61,7 @@ class TunnelCore(
     val resolver = DnsResolver(
         settings, protectSocket, protectDatagram, domains, blockList, onDns,
         dropAaaa = settings.ipv6Enabled.not() || settings.profileType == io.wlanmask.app.config.ProfileType.DIRECT,
+        bootstrapDns = bootstrapDns,
     )
     private val connector = TcpConnector(
         protectSocket,
@@ -106,25 +111,6 @@ class TunnelCore(
     private val ident = AtomicLong(0)
     private val mss = if (settings.ipv6Enabled) 1340 else 1360
 
-    init {
-        // Duplicate the service's tun fd so this stack owns its own descriptor (bionic
-        // fdsan aborts when the same fd is claimed by two owners). The streams then
-        // share that single duplicate; it is released together with the streams.
-        val resolved = android.os.ParcelFileDescriptor.fromFd(tunFd)
-        val privateFd = android.system.Os.dup(resolved.fileDescriptor)
-        runCatching { resolved.close() }
-        val fdNumber = usedDescriptor(privateFd)
-        fileDescriptor = android.os.ParcelFileDescriptor.adoptFd(fdNumber)
-        input = FileInputStream(fileDescriptor!!.fileDescriptor)
-        output = FileOutputStream(fileDescriptor!!.fileDescriptor)
-    }
-
-    private fun usedDescriptor(fd: java.io.FileDescriptor): Int =
-        java.io.FileDescriptor::class.java
-            .getDeclaredField("descriptor")
-            .apply { isAccessible = true }
-            .getInt(fd)
-
     fun start() {
         if (!running.compareAndSet(false, true)) return
         readerThread = Thread({ readLoop() }, "mask-tun").apply {
@@ -139,8 +125,9 @@ class TunnelCore(
     fun stop() {
         if (!running.compareAndSet(true, false)) return
         Logs.i("Core", "stopping stack, ${flows.size} flows")
-        runCatching { input.close() }
-        runCatching { output.close() }
+        // Do NOT close the tun streams here: the VpnService owns the descriptor and
+        // closes its ParcelFileDescriptor right after calling stop(). Closing a second
+        // owner's fd from here caused the readers to die at random (GC of our duplicate).
         runCatching { udpForwarder.close() }
         readerThread?.interrupt()
         flows.values.forEach { runCatching { it.relay.closeFromEngine() } }
@@ -176,7 +163,12 @@ class TunnelCore(
             }
         }
         Logs.i("Core", "reader loop exited after $packetCount packets")
+        val unexpected = running.get()
         stop()
+        if (unexpected) {
+            Logs.w("Core", "tun reader died unexpectedly; requesting service teardown")
+            runCatching { onFatal() }
+        }
     }
 
     private fun handlePacket(buf: ByteArray, len: Int) {

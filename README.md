@@ -5,7 +5,7 @@
 [![Build](https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml/badge.svg)](https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC97)](https://developer.android.com)
-[![Tests](https://img.shields.io/badge/tests-176%20passing-3DDC97)](#test)
+[![Tests](https://img.shields.io/badge/tests-182%20passing-3DDC97)](#test)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-D71921)](#gizlilik)
 
 Android 8.0+ · root yok · telemetri yok · GPL-3.0-or-later
@@ -74,7 +74,7 @@ yazı yok.
 ## Kurulum
 
 ```bash
-adb install -r WLanMask-1.2.0.apk
+adb install -r WLanMask-1.3.0.apk
 ```
 
 İlk açılışta VPN izni istenir; **Bağlan** halkasına dokunun. PIN kilidi ayarlardan açılır.
@@ -85,7 +85,7 @@ adb install -r WLanMask-1.2.0.apk
 export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # imzalı sürüm (keystore.properties gerekir)
-./gradlew testDebugUnitTest      # 176 birim testi
+./gradlew testDebugUnitTest      # 182 birim testi
 ```
 
 ---
@@ -146,6 +146,10 @@ Ayrıntılar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Bağlanıyor ama internet yok?
 
+> **1.3.0** ile TCP yön hatası ve tun fd'sinin erken kapanması düzeltildi; bu belirti
+> Pixel 10 Pro XL'de hem WiFi hem Vodafone TR hücresel veride giderildi. Hâlâ görürsen
+> aşağıdaki raporu gönder.
+
 Android 15 / bazı OEM çekirdekleri, kullanıcı alanı tünelinin yanıtlarını teslim etmeyebilir.
 Belirti: ana ekranda `PROTECTED` yazar ve bildirim simgesi çıkar ama hiçbir site açılmaz.
 Bu durumda:
@@ -160,7 +164,7 @@ Bu durumda:
 
 
 
-176 birim testi + 195 maddelik cihaz kontrol listesi.
+182 birim testi + 195 maddelik cihaz kontrol listesi.
 
 ```bash
 ./gradlew testDebugUnitTest
@@ -192,5 +196,7 @@ adımlarını izleyin.
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
+
 
 

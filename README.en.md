@@ -5,7 +5,7 @@
 [![Build](https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml/badge.svg)](https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC97)](https://developer.android.com)
-[![Tests](https://img.shields.io/badge/tests-176%20passing-3DDC97)](#testing)
+[![Tests](https://img.shields.io/badge/tests-182%20passing-3DDC97)](#testing)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-D71921)](#privacy)
 
 Android 8.0+ · no root · no telemetry · GPL-3.0-or-later
@@ -68,7 +68,7 @@ ClientHello, resolves DNS over encrypted transports, and blocks ads and trackers
 ## Install
 
 ```bash
-adb install -r WLanMask-1.2.0.apk
+adb install -r WLanMask-1.3.0.apk
 ```
 
 Grant the VPN prompt on first launch, then tap the **Connect** ring. Enable the PIN lock in
@@ -80,7 +80,7 @@ Settings.
 export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # signed build (needs keystore.properties)
-./gradlew testDebugUnitTest      # 176 unit tests
+./gradlew testDebugUnitTest      # 182 unit tests
 ```
 
 ---
@@ -141,6 +141,10 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Connected but no internet?
 
+> **1.3.0** fixes the TCP direction bug and the early tun-fd close; the symptom is gone on a
+> Pixel 10 Pro XL over both WiFi and Vodafone TR mobile data. If you still see it, send the
+> report below.
+
 Android 15 / some OEM kernels may not deliver userspace tunnel replies. Symptom: the home
 screen says `PROTECTED` and the key icon appears, but no site loads.
 
@@ -153,7 +157,7 @@ screen says `PROTECTED` and the key icon appears, but no site loads.
 
 ## Testing
 
-176 unit tests + a 195-item device checklist.
+182 unit tests + a 195-item device checklist.
 
 ```bash
 ./gradlew testDebugUnitTest
@@ -184,5 +188,7 @@ Issues and PRs are welcome. Collect logs with the steps in `docs/DEBUGGING.md`.
 ## License
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
+
 
 

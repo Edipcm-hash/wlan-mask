@@ -38,11 +38,26 @@ class DnsResolver(
     private val blockList: DomainBlockList? = null,
     private val onResult: (DnsResult) -> Unit,
     private val dropAaaa: Boolean = true,
+    /** Resolve via the underlying (non-VPN) network; used only to bootstrap DoH hosts. */
+    private val bootstrapDns: ((String) -> Array<InetAddress>?)? = null,
 ) {
     private class CacheEntry(val response: ByteArray, val expiresAt: Long)
 
     private val cache = ConcurrentHashMap<String, CacheEntry>()
+
+    /** Fixed provider IPs so DoH never needs a system DNS lookup of its own hostname. */
+    private val providerIps: Map<String, List<InetAddress>> = buildMap {
+        fun add(host: String, vararg ips: String) {
+            put(host, ips.map { InetAddress.getByName(it) })
+        }
+        add("cloudflare-dns.com", "104.16.248.249", "104.16.249.249")
+        add("dns.google", "8.8.8.8", "8.8.4.4")
+        add("dns.quad9.net", "9.9.9.9", "149.112.112.112")
+    }
+
     private val client: OkHttpClient = OkHttpClient.Builder()
+        .socketFactory(io.wlanmask.app.net.ProtectedSocketFactory(protectSocket))
+        .dns(io.wlanmask.app.net.BootstrapDns(providerIps, bootstrapDns))
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(8, TimeUnit.SECONDS)
         .callTimeout(10, TimeUnit.SECONDS)
@@ -100,8 +115,10 @@ class DnsResolver(
             val normalized = DnsWire.questionsOnly(query) ?: query
             var response: ByteArray? = null
             var path = DnsPath.FAILED
-            // 1) DNS-over-TLS
-            if (System.currentTimeMillis() > dotDisabledUntil) {
+            // 1) DNS-over-TLS (skipped for a custom DoH endpoint: the user chose that provider)
+            if (settings.dnsProvider != io.wlanmask.app.config.DnsProvider.CUSTOM &&
+                System.currentTimeMillis() > dotDisabledUntil
+            ) {
                 response = runCatching { dotQuery(normalized) }.getOrNull()
                 if (response != null) path = DnsPath.DOT
             }
@@ -144,6 +161,16 @@ class DnsResolver(
         else -> "one.one.one.one"
     }
 
+    /**
+     * Connect by IP (so no system DNS lookup is needed), but present the provider
+     * hostname as SNI and verify the certificate against it.
+     */
+    private fun dotIp(): String = when (settings.dnsProvider) {
+        io.wlanmask.app.config.DnsProvider.GOOGLE -> "8.8.8.8"
+        io.wlanmask.app.config.DnsProvider.QUAD9 -> "9.9.9.9"
+        else -> "1.1.1.1"
+    }
+
     private fun dotQuery(query: ByteArray): ByteArray? {
         synchronized(dotLock) {
             ensureDot()
@@ -169,12 +196,13 @@ class DnsResolver(
             socket.tcpNoDelay = true
             if (!protectSocket(socket)) throw java.io.IOException("protect failed")
             dotFailures = 0
-            socket.connect(InetSocketAddress(host, 853), 6000)
+            socket.connect(InetSocketAddress(dotIp(), 853), 6000)
             socket.soTimeout = 6000
             val factory: SSLSocketFactory = SSLContext.getInstance("TLS").apply { init(null, null, null) }.socketFactory
             val ssl = factory.createSocket(socket, host, 853, true) as SSLSocket
             ssl.sslParameters = ssl.sslParameters.apply {
                 serverNames = listOf(javax.net.ssl.SNIHostName(host))
+                endpointIdentificationAlgorithm = "HTTPS"
             }
             ssl.startHandshake()
             dotSocket = ssl

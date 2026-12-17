@@ -138,7 +138,7 @@ class TcpRelay(
 
     private fun sendSynAck() {
         engine.emitTcp(
-            version, clientIp, destAddrBytes, destPort, clientPort,
+            version, destAddrBytes, clientIp, destPort, clientPort,
             serverIsn, rcvNxt, Tcp.SYN or Tcp.ACK, windowAdv,
             null, 0, 0, Tcp.Options(mss = mss, windowScale = 0, sackPermitted = false),
         )
@@ -161,9 +161,9 @@ class TcpRelay(
                 return
             }
             if (seg.syn) {
-                // Retransmitted SYN before the handshake completes: repeat the SYN-ACK.
-                // After establishment a stray SYN means the client restarted the flow.
-                if (!established) sendSynAck() else sendAck()
+                // Retransmitted SYN before the handshake completes: repeat the SYN-ACK
+                // only once the remote socket is actually connected.
+                if (!established && remoteReady) sendSynAck() else if (established) sendAck()
                 return
             }
             if (!established) {
@@ -299,7 +299,7 @@ class TcpRelay(
                         maybeShutdownWrite()
                         return
                     }
-                    if (inflight + head.len > maxInflight || inflight >= sndWnd) {
+                    if (!remoteReady) {
                         try {
                             lock.wait(100)
                         } catch (_: InterruptedException) {
@@ -318,20 +318,11 @@ class TcpRelay(
                     synchronized(lock) { drainRunning = false }
                     return
                 }
+                // Client -> remote direction: the remote socket owns reliability.
+                // Nothing is sent back to the client here beyond the ACK already sent
+                // by onClientSegment().
                 out.write(chunk.data, chunk.off, chunk.len)
                 out.flush()
-                val seqAtSend: Int
-                synchronized(lock) {
-                    if (closed) return
-                    seqAtSend = sndNxt
-                    outstanding.add(Outstanding(seqAtSend, chunk.data, chunk.off, chunk.len, Tcp.ACK, System.currentTimeMillis(), 0))
-                    sndNxt += chunk.len
-                    inflight += chunk.len
-                }
-                engine.emitTcp(
-                    version, clientIp, destAddrBytes, destPort, clientPort,
-                    seqAtSend, rcvNxt, Tcp.ACK, windowAdv, chunk.data, chunk.off, chunk.len, null,
-                )
             } catch (t: Throwable) {
                 Logs.w("Tcp", "remote write failed $id: ${t.message}")
                 synchronized(lock) {
@@ -355,7 +346,7 @@ class TcpRelay(
 
     private fun sendAck() {
         engine.emitTcp(
-            version, clientIp, destAddrBytes, destPort, clientPort,
+            version, destAddrBytes, clientIp, destPort, clientPort,
             sndNxt, rcvNxt, Tcp.ACK, windowAdv, null, 0, 0, null,
         )
     }
@@ -364,7 +355,7 @@ class TcpRelay(
         if (closed) return
         runCatching {
             engine.emitTcp(
-                version, clientIp, destAddrBytes, destPort, clientPort,
+                version, destAddrBytes, clientIp, destPort, clientPort,
                 sndNxt, rcvNxt, Tcp.RST or Tcp.ACK, 0, null, 0, 0, null,
             )
         }
@@ -436,7 +427,7 @@ class TcpRelay(
             if (finSent || closed) return
             finSent = true
             engine.emitTcp(
-                version, clientIp, destAddrBytes, destPort, clientPort,
+                version, destAddrBytes, clientIp, destPort, clientPort,
                 sndNxt, rcvNxt, Tcp.FIN or Tcp.ACK, windowAdv, null, 0, 0, null,
             )
             outstanding.add(Outstanding(sndNxt, null, 0, 1, Tcp.FIN, System.currentTimeMillis(), 0))
@@ -466,7 +457,7 @@ class TcpRelay(
         }
         for (o in resend) {
             engine.emitTcp(
-                version, clientIp, destAddrBytes, destPort, clientPort,
+                version, destAddrBytes, clientIp, destPort, clientPort,
                 o.seq, rcvNxt, o.flags, windowAdv, o.payload, o.payloadOffset, o.payloadLength, null,
             )
         }

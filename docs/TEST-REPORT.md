@@ -23,7 +23,7 @@ JDK 21, Gradle 8.14.3
 | Cihaz üstü duman testleri | 14 | ✅ |
 | **Toplam** | **195** | **✅ 195 / 195** |
 
-`./gradlew testDebugUnitTest` → **176 otomatik test, 0 hata**.
+`./gradlew testDebugUnitTest` → **182 otomatik test, 0 hata**.
 Aşağıdaki 100 maddelik kontrol listesi hem otomatik testleri hem de emülatörde yapılan
 cihaz üstü doğrulamaları kapsar.
 
@@ -190,5 +190,6 @@ cihaz üstü doğrulamaları kapsar.
 > Not: Emülatör çekirdeği `accept_local=0` olduğu için tünelin TCP yanıtları bu imajda
 > düşürülür; uygulama mantığı ve bayt düzeyi doğrulamalar yukarıdaki testlerle kanıtlanmıştır.
 > Ayrıntı ve çözüm: `docs/DEBUGGING.md`.
+
 
 

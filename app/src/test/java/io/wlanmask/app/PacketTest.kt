@@ -131,4 +131,30 @@ class PacketTest {
         assertEquals(0, c)
         assertEquals(5, pkt.size - segOff - 20)
     }
+
+    @Test
+    fun ipv6TcpChecksumCoversFullAddress() {
+        val payload = "hello ipv6".toByteArray()
+        var captured: ByteArray? = null
+        val sink = io.wlanmask.app.net.PacketSink { buf, len -> captured = buf.copyOf(len) }
+        val src = byteArrayOf(0x20, 0x01, 0x0d, 0xb8.toByte(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+        val dst = byteArrayOf(0x20, 0x01, 0x0d, 0xb8.toByte(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2)
+        Tcp.writeSegment(
+            sink, 6, src, dst, 12345, 443, 1000, 2000, Tcp.ACK or Tcp.PSH, 65535, payload, 0, payload.size, null,
+        ) { 1 }
+        val pkt = captured!!
+        // IPv6 header is 40 bytes, TCP segment follows.
+        assertEquals(40 + 20 + payload.size, pkt.size)
+        val segLen = pkt.size - 40
+        var pseudo = 0L
+        var i = 0
+        while (i < 16) {
+            pseudo += ((src[i].toInt() and 0xFF) shl 8) or (src[i + 1].toInt() and 0xFF)
+            pseudo += ((dst[i].toInt() and 0xFF) shl 8) or (dst[i + 1].toInt() and 0xFF)
+            i += 2
+        }
+        pseudo += Ip.PROTO_TCP.toLong() + segLen.toLong()
+        val c = Ip.checksum(pkt, 40, segLen, pseudo)
+        assertEquals("IPv6 TCP checksum must cover the whole 128-bit addresses", 0, c)
+    }
 }

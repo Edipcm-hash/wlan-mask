@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import io.wlanmask.app.Logs
-import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import javax.net.ssl.SSLContext
@@ -14,9 +13,12 @@ import javax.net.ssl.SSLSocket
 data class CheckResult(val name: String, val ok: Boolean, val detail: String, val ms: Long)
 
 /**
- * End-to-end self test against the running tunnel. The app itself is excluded from
- * the VPN, so the test temporarily binds this process to the VPN network before
- * creating sockets — otherwise "testing the tunnel" would silently test Wi-Fi.
+ * End-to-end self test against the running tunnel.
+ *
+ * The app itself is now inside the VPN (internal sockets are protected separately), so
+ * these plain sockets really traverse the tun device. An earlier version excluded the
+ * app and used bindProcessToNetwork, which silently tested Wi-Fi and reported success
+ * even while the tunnel was completely broken.
  */
 object TunnelSelfTest {
 
@@ -28,13 +30,7 @@ object TunnelSelfTest {
         if (vpnNetwork == null) {
             return listOf(CheckResult("Tunnel", false, "no active VPN network", 0))
         }
-        val previous = cm.boundNetworkForProcess
-        cm.bindProcessToNetwork(vpnNetwork)
-        try {
-            return runChecks()
-        } finally {
-            cm.bindProcessToNetwork(previous)
-        }
+        return runChecks()
     }
 
     private fun runChecks(): List<CheckResult> {
@@ -70,7 +66,7 @@ object TunnelSelfTest {
         // 2. DNS through the VPN's configured resolver.
         val t1 = System.currentTimeMillis()
         val addresses = try {
-            InetAddress.getAllByName("example.com")
+            java.net.InetAddress.getAllByName("example.com")
         } catch (t: Throwable) {
             emptyArray()
         }

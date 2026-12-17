@@ -43,6 +43,15 @@ class TcpConnector(
 
         /** Transparent relay to a fixed upstream (used for the system's private-DNS probe). */
         data class Fixed(val host: String, val port: Int) : Profile()
+
+        /** Explicit label: R8 renames classes, so simpleName is unreadable in release builds. */
+        val label: String
+            get() = when (this) {
+                is Direct -> "Direct"
+                is Socks5 -> "Socks5"
+                is HttpConnect -> "HttpConnect"
+                is Fixed -> "DoT"
+            }
     }
 
     private val connectTimeoutMs = 15_000
@@ -73,7 +82,7 @@ class TcpConnector(
             }
             val input = BufferedInputStream(socket.getInputStream(), 64 * 1024)
             val output = BufferedOutputStream(socket.getOutputStream(), 64 * 1024)
-            Logs.i("Tcp", "connected ${destIp}:$destPort via ${profile.javaClass.simpleName} in ${System.currentTimeMillis() - start}ms")
+            Logs.i("Tcp", "connected ${destIp}:$destPort via ${profile.label} in ${System.currentTimeMillis() - start}ms")
             return RemoteConnection(socket, input, output)
         } catch (t: Throwable) {
             try {
@@ -121,10 +130,15 @@ class TcpConnector(
 
         // Prefer the domain name (remote DNS) when we learned it from our own DoH answers.
         val host = hostFor(destIp)
-        val resolved = runCatching { java.net.InetAddress.getByName(host).address }.getOrNull()
-        if (resolved == null) throw IOException("cannot resolve $host (and proxy requires an address)")
-        val addr: ByteArray = if (host == destIp) resolved else host.toByteArray(Charsets.US_ASCII)
         val isName = host != destIp
+        val addr: ByteArray = if (isName) {
+            host.toByteArray(Charsets.US_ASCII)
+        } else {
+            // The packet address is an IP literal; getByName never touches DNS here.
+            val resolved = runCatching { java.net.InetAddress.getByName(host).address }.getOrNull()
+                ?: throw IOException("cannot resolve $host (and proxy requires an address)")
+            resolved
+        }
         val req = ByteArray(4 + if (isName) 1 + addr.size else 1 + addr.size + 2)
         req[0] = 0x05
         req[1] = 0x01 // CONNECT

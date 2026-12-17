@@ -1,5 +1,50 @@
 # Sürüm Notları
 
+## 1.3.0 — 2026-12-18
+
+Gerçek cihazda (Pixel 10 Pro XL, Android 17, Vodafone TR hücresel + WiFi) bulunan
+"PROTECTED görünüyor ama internet yok" hatasının kök nedenleri giderildi.
+
+### Kritik düzeltmeler
+
+- **TCP yön hatası**: Sunucudan istemciye giden tüm sentetik segmentlerde (SYN-ACK, ACK,
+  RST, FIN, yeniden gönderim) IP kaynak/hedef adresleri ters yazılıyordu
+  (`10.7.0.5:443 → 10.7.0.2:port`). Çekirdek bu paketleri kabul etmiyordu; sonuç:
+  DNS çalışıyor, tünel "bağlı" görünüyor, hiçbir TCP bağlantısı kurulmuyordu.
+  Düzeltildi ve `TcpRelayDirectionTest` ile kilitlendi.
+- **İstemci verisinin yankılanması**: Tünele giren uygulama verisi sunucu verisi gibi
+  istemciye geri gönderiliyordu; yön ve akış kontrolü ayrıldı, veri yalnızca üst akış
+  soketine gidiyor.
+- **tun fd'sinin erken kapanması**: Tünel, servisin fd'sini kopyalayıp ayrı bir sahip
+  olarak tutuyordu; GC kopyayı kapatınca okuyucu düşüyor, VPN simgesi kalıyor ve trafik
+  boşluğa gidiyordu. Tünel artık yalnızca VpnService'in fd'sini kullanır. Okuyucu yine de
+  ölürse servis VPN'i otomatik kapatır (sessiz "bağlı ama ölü" durumu kalmaz).
+- **IPv6 TCP checksum**: pseudo-header 16 baytlık adresin yalnızca ilk 4 baytını
+  kullanıyordu; tüm adres kapsanacak şekilde düzeltildi.
+- **SOCKS5**: uzak DNS için hedef adı gereksiz yere yerel olarak çözülüyordu; artık ad
+  doğrudan proxy'ye gidiyor.
+
+### Kendi kendine test ve ağ
+
+- Uygulama artık VPN'in dışında değil; iç soketler (DoT, DoH, UDP, üst akış TCP) tek tek
+  `protect()` ediliyor. Böylece **TEST düğmesi gerçekten tünelden geçiyor** (önceden
+  Wi-Fi'yi test edip yanlış "başarılı" diyordu).
+- DoT sunucu IP'sine bağlanıp SNI ve sertifika doğrulamasını sağlayıcı adıyla yapar.
+- DoH sağlayıcı adları için sabit önyükleme IP'leri; özel DoH adı için alttaki ağdan
+  çözümleme. OkHttp soketleri `protect()` edilir.
+- Bağlantı kurulunca ISP/IP paneli otomatik yenilenir; bağlıyken bu sorgu tünelin çıkış
+  ISP'sini gösterir.
+
+### Doğrulama
+
+- 182 birim testi, 0 hata (`TcpRelayDirectionTest` + IPv6 checksum testleri dahil).
+- Pixel 10 Pro XL / Android 17:
+  - WiFi ve Vodafone TR hücresel veride tarayıcı `example.com` ve `google.com` yükledi.
+  - WiFi kapanıp hücresel açıldığında tünel bağlantısı korundu.
+  - TEST: TLS 1.3, DNS, SNI bölme — tünel üzerinden doğrulandı (loglarda tünel akışı görüldü).
+  - Bağlantı kes: VPN arayüzü kalktı, anahtar simgesi kayboldu.
+  - LOG: rapor + kendi kendine test tünel içinden üretildi.
+
 ## 1.2.0 — 2026-12-13
 
 Cihaz uyumluluğu ve hata raporlama odaklı sürüm.

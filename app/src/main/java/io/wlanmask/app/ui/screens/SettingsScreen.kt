@@ -1,6 +1,8 @@
 package io.wlanmask.app.ui.screens
 
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,6 +65,12 @@ fun SettingsScreen(
     onDisablePin: () -> Unit,
     onLock: () -> Unit,
 ) {
+    val settingsContext = LocalContext.current
+    fun openUrl(url: String) {
+        runCatching {
+            settingsContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
     var draft by remember(state.settings) { mutableStateOf(state.settings) }
     var showApps by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
@@ -239,9 +247,11 @@ fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
 
         Label("ABOUT")
-        InfoLine("APP", "W-LAN//MASK 1.0.0")
+        InfoLine("APP", "W-LAN//MASK ${io.wlanmask.app.BuildConfig.VERSION_NAME}")
         InfoLine("LICENSE", "GPL-3.0-or-later")
-        InfoLine("SOURCE", "github.com/Edipcm-hash/wlan-mask")
+        InfoLine("SOURCE", "github.com/Edipcm-hash/wlan-mask", onClick = { openUrl("https://github.com/Edipcm-hash/wlan-mask") })
+        InfoLine("RELEASE", "latest release / APK", onClick = { openUrl("https://github.com/Edipcm-hash/wlan-mask/releases/latest") })
+        InfoLine("ISSUES", "report a bug / send logs", onClick = { openUrl("https://github.com/Edipcm-hash/wlan-mask/issues") })
         InfoLine("NETWORK", state.network.isp.ifBlank { "—" })
         Spacer(Modifier.height(40.dp))
     }

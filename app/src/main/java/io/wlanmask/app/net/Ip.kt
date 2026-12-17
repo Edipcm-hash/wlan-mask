@@ -134,10 +134,17 @@ object Ip {
     /** Pseudo-header sum for TCP/UDP over IPv4 or IPv6. */
     fun pseudoHeaderSum(version: Int, src: ByteArray, dst: ByteArray, proto: Int, length: Int): Long {
         var sum = 0L
-        sum += (src[0].toInt() and 0xFF) shl 8 or (src[1].toInt() and 0xFF)
-        sum += (src[2].toInt() and 0xFF) shl 8 or (src[3].toInt() and 0xFF)
-        sum += (dst[0].toInt() and 0xFF) shl 8 or (dst[1].toInt() and 0xFF)
-        sum += (dst[2].toInt() and 0xFF) shl 8 or (dst[3].toInt() and 0xFF)
+        // IPv4 addresses are 4 bytes, IPv6 addresses are 16: both are summed in full.
+        var i = 0
+        while (i + 1 < src.size) {
+            sum += ((src[i].toInt() and 0xFF) shl 8) or (src[i + 1].toInt() and 0xFF)
+            i += 2
+        }
+        i = 0
+        while (i + 1 < dst.size) {
+            sum += ((dst[i].toInt() and 0xFF) shl 8) or (dst[i + 1].toInt() and 0xFF)
+            i += 2
+        }
         sum += proto.toLong()
         sum += length.toLong()
         return sum

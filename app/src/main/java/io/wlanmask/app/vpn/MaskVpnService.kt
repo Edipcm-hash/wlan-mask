@@ -104,14 +104,15 @@ class MaskVpnService : VpnService() {
                 builder.addRoute("192.168.0.0", 16)
             }
 
-            // Never route our own traffic (DoH, socket setup) back into the tunnel.
-            runCatching { builder.addDisallowedApplication(packageName) }
-
+            // Our own app is intentionally NOT excluded from the VPN: the in-app self test
+            // and the ISP panel must really traverse the tunnel. Internal sockets (DoT,
+            // DoH, UDP, upstream TCP) are protected explicitly instead.
+            // In pinned-app mode our package is added to the allowed list so diagnostics work.
             if (settings.pinnedApps.isNotEmpty()) {
                 for (pkg in settings.pinnedApps) {
                     runCatching { builder.addAllowedApplication(pkg) }
                 }
-                runCatching { builder.addDisallowedApplication(packageName) }
+                runCatching { builder.addAllowedApplication(packageName) }
             }
 
             if ((settings.killSwitch || settings.paranoidBlocking) && !settings.dnsOnlyMode) builder.setBlocking(true)
@@ -127,11 +128,20 @@ class MaskVpnService : VpnService() {
 
             val tunnelCore = TunnelCore(
                 settings = settings,
-                tunFd = pfd.fd,
+                tun = pfd,
                 protectSocket = { socket -> protect(socket) },
                 protectDatagram = { socket -> protect(socket) },
                 stats = s,
                 onDns = ::onDnsResult,
+                bootstrapDns = ::bootstrapLookup,
+                onFatal = {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        if (core != null) {
+                            Logs.w("Vpn", "tunnel reader died; stopping the VPN")
+                            stopTunnel()
+                        }
+                    }
+                },
             )
             core = tunnelCore
             tunnelCore.start()
@@ -145,6 +155,27 @@ class MaskVpnService : VpnService() {
             fail(t.message ?: getString(R.string.err_generic))
         }
     }
+
+    /**
+     * Bootstrap DNS over the underlying network. Only used when a DoH provider hostname
+     * is not in the fixed list and the resolver must not ask the tunnel it is powering.
+     */
+    private fun bootstrapLookup(host: String): Array<java.net.InetAddress>? = runCatching {
+        val cm = getSystemService(android.net.ConnectivityManager::class.java)
+        val network = cm.allNetworks.firstOrNull { n ->
+            val caps = cm.getNetworkCapabilities(n)
+            caps != null &&
+                !caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) &&
+                caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } ?: cm.allNetworks.firstOrNull { n ->
+            val caps = cm.getNetworkCapabilities(n)
+            caps != null &&
+                !caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) &&
+                caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } ?: return@runCatching null
+        network.getAllByName(host)
+    }.getOrNull()
 
     private fun onDnsResult(result: DnsResult) {
         when (result.path) {

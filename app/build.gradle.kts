@@ -19,8 +19,8 @@ android {
         applicationId = "io.wlanmask.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.2.0"
+        versionCode = 13
+        versionName = "1.3.0"
 
         resourceConfigurations += listOf("tr", "en")
         vectorDrawables.useSupportLibrary = true
@@ -104,5 +104,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }
+
 
 

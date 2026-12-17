@@ -73,6 +73,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.ensureLoaded()
             if (!repo.current().pinEnabled) unlocked.value = true
+            var lastConnection = mask.tunnelState.state.value.connection
             while (isActive) {
                 val v = mask.dnsLog.version
                 if (v != dnsVersion.value) dnsVersion.value = v
@@ -81,9 +82,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     logs.value = Logs.dump().takeLast(400)
                     logVersion.value = lv
                 }
-                if (mask.tunnelState.state.value.connection == ConnectionState.CONNECTED) {
+                val connection = mask.tunnelState.state.value.connection
+                if (connection == ConnectionState.CONNECTED) {
                     mask.tunnelState.refreshStats()
                     computeSpeed()
+                }
+                if (connection != lastConnection) {
+                    // Refresh the ISP panel once the default network actually changed.
+                    // Our own app is inside the VPN, so the lookup then reports the egress
+                    // ISP (the proxy's exit in SOCKS5/HTTP mode) rather than the local one.
+                    lastConnection = connection
+                    viewModelScope.launch {
+                        delay(if (connection == ConnectionState.CONNECTED) 1500 else 600)
+                        refreshNetwork()
+                    }
                 }
                 delay(400)
             }
@@ -162,7 +174,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .setAction(MaskVpnService.ACTION_START)
             .putExtra(MaskVpnService.EXTRA_SETTINGS, SettingsCodec.encode(n))
         androidx.core.content.ContextCompat.startForegroundService(getApplication(), intent)
-        refreshNetwork()
     }
 
     fun disconnect() {

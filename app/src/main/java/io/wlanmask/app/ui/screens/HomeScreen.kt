@@ -121,7 +121,7 @@ fun HomeScreen(
 
         Spacer(Modifier.height(28.dp))
         Text(
-            "W-LAN//MASK 1.0 · FREE · OPEN SOURCE · GPL-3.0",
+            "W-LAN//MASK ${io.wlanmask.app.BuildConfig.VERSION_NAME} · FREE · OPEN SOURCE · GPL-3.0",
             style = MaterialTheme.typography.labelSmall,
             color = MaskMuted,
             modifier = Modifier.fillMaxWidth(),
@@ -336,15 +336,16 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content:
 }
 
 @Composable
-fun InfoLine(label: String, value: String, valueColor: Color = MaskText) {
+fun InfoLine(label: String, value: String, valueColor: Color = MaskText, onClick: (() -> Unit)? = null) {
     Row(Modifier.padding(vertical = 3.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaskMuted, modifier = Modifier.width(104.dp))
         Text(
             value,
             style = MaterialTheme.typography.bodySmall,
-            color = valueColor,
+            color = if (onClick != null) MaskAccent else valueColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
         )
     }
 }

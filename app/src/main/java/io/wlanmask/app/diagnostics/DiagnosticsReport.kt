@@ -117,8 +117,10 @@ object DiagnosticsReport {
      * Writes the report into the app's cache and returns the file, so the UI can hand it
      * to a share sheet or the GitHub issue template.
      */
-    fun write(context: Context): File {
-        val text = build(context)
+    fun write(context: Context): File = writeText(context, build(context))
+
+    /** Writes an already generated report without re-running the network self test. */
+    fun writeText(context: Context, text: String): File {
         val dir = File(context.cacheDir, "reports").apply { mkdirs() }
         val file = File(dir, "wlan-mask-report-${System.currentTimeMillis()}.txt")
         file.writeText(text)

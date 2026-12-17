@@ -41,7 +41,7 @@ import io.wlanmask.app.ui.theme.MaskLine
 import io.wlanmask.app.ui.theme.MaskMuted
 import io.wlanmask.app.ui.theme.MaskSurface
 import io.wlanmask.app.ui.theme.MaskText
-import java.io.File
+import kotlinx.coroutines.launch
 
 /**
  * Error report screen: shows the full diagnostic text, copies it, shares the file or
@@ -51,18 +51,15 @@ import java.io.File
 fun ReportScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var report by remember { mutableStateOf("") }
-    var file by remember { mutableStateOf<File?>(null) }
     var copied by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        report = runCatching { DiagnosticsReport.build(context) }.getOrElse { "report failed: $it" }
-    }
-
-    fun ensureFile(): File? {
-        file?.let { return it }
-        val f = runCatching { DiagnosticsReport.write(context) }.getOrNull()
-        file = f
-        return f
+        report = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                DiagnosticsReport.build(context)
+            }
+        }.getOrElse { "report failed: $it" }
     }
 
     Column(
@@ -88,31 +85,40 @@ fun ReportScreen(onBack: () -> Unit) {
 
         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
             ReportAction("COPY") {
+                if (report.isEmpty()) return@ReportAction
                 val cm = context.getSystemService(ClipboardManager::class.java)
                 cm.setPrimaryClip(ClipData.newPlainText("W-Lan//Mask report", report))
                 copied = true
             }
             ReportAction("SHARE") {
-                val f = ensureFile() ?: return@ReportAction
-                val uri = runCatching {
-                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
-                }.getOrNull()
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "W-Lan//Mask error report")
-                    putExtra(Intent.EXTRA_TEXT, report)
-                    if (uri != null) {
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                if (report.isEmpty()) return@ReportAction
+                scope.launch {
+                    // Write the already generated report; never re-run the self test here.
+                    val f = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { DiagnosticsReport.writeText(context, report) }.getOrNull()
+                    } ?: return@launch
+                    val uri = runCatching {
+                        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+                    }.getOrNull()
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "W-Lan//Mask error report")
+                        putExtra(Intent.EXTRA_TEXT, report)
+                        if (uri != null) {
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(Intent.createChooser(intent, "Share report")) }
                 }
-                runCatching { context.startActivity(Intent.createChooser(intent, "Share report")) }
             }
             ReportAction("GITHUB") {
+                if (report.isEmpty()) return@ReportAction
                 val body = Uri.encode(report.take(6000))
+                val model = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim()
                 val url = "https://github.com/Edipcm-hash/wlan-mask/issues/new?title=" +
-                    Uri.encode("Connected but no internet — Pixel 10 Pro XL (Vodafone TR)") +
+                    Uri.encode("Connected but no internet — $model (Android ${android.os.Build.VERSION.RELEASE})") +
                     "&labels=bug&body=$body"
                 runCatching {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -126,7 +132,7 @@ fun ReportScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(10.dp))
 
         Text(
-            report,
+            report.ifEmpty { "collecting diagnostics…" },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
