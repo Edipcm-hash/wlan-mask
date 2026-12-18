@@ -56,6 +56,18 @@ object DnsWire {
         return q.type.toString() + "|" + q.name.lowercase()
     }
 
+    /**
+     * Returns a copy of [reply] carrying the transaction ID of [query]. Needed when a
+     * cached response is reused: DNS clients match replies to queries by this ID.
+     */
+    fun withId(reply: ByteArray, query: ByteArray): ByteArray {
+        if (reply.size < 2 || query.size < 2) return reply
+        val copy = reply.copyOf()
+        copy[0] = query[0]
+        copy[1] = query[1]
+        return copy
+    }
+
     /** Minimum TTL across answers, clamped to [0, 3600]. */
     fun minTtl(msg: ByteArray): Int {
         val p = parse(msg) ?: return 60

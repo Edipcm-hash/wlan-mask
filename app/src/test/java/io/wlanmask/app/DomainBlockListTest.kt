@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 18 checks over the ad/tracker blocklist matcher. */
+/** 19 checks over the ad/tracker blocklist matcher. */
 class DomainBlockListTest {
 
     private fun list(vararg rules: String) = DomainBlockList().apply { addRules(rules.toList()) }
@@ -84,6 +84,17 @@ class DomainBlockListTest {
     }
 
     @Test
+    fun protectedApexIsNotBlocked() {
+        val l = list("google.com", "facebook.com", "adservice.google.com")
+        // The apexes are legitimate and must resolve; only explicitly listed ad
+        // subdomains are blocked.
+        assertFalse(l.isBlocked("google.com"))
+        assertFalse(l.isBlocked("facebook.com"))
+        assertTrue(l.isBlocked("adservice.google.com"))
+        assertFalse(l.isBlocked("adservice.google.com.example.net"))
+    }
+
+    @Test
     fun invalidRuleRejected() {
         val l = DomainBlockList()
         assertFalse(l.addRule("localhost"))
@@ -150,3 +161,4 @@ class DomainBlockListTest {
         assertFalse(l.isBlocked("wikipedia.org"))
     }
 }
+

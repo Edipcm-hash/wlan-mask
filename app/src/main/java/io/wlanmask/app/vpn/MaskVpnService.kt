@@ -186,7 +186,7 @@ class MaskVpnService : VpnService() {
         }
         stats?.dnsQueries?.incrementAndGet()
         val outcome = when (result.path) {
-            DnsPath.DOT -> DnsOutcome.DOH
+            DnsPath.DOT -> DnsOutcome.DOT
             DnsPath.DOH -> DnsOutcome.DOH
             DnsPath.CACHE -> DnsOutcome.CACHE
             DnsPath.FALLBACK, DnsPath.EXCEPTION -> DnsOutcome.FALLBACK

@@ -65,7 +65,7 @@ class TunnelState {
     fun isRunning(): Boolean = _state.value.connection == ConnectionState.CONNECTED
 }
 
-enum class DnsOutcome { DOH, CACHE, FALLBACK, FAILED, BLOCKED }
+enum class DnsOutcome { DOT, DOH, CACHE, FALLBACK, FAILED, BLOCKED }
 
 data class DnsQueryEntry(
     val seq: Long,

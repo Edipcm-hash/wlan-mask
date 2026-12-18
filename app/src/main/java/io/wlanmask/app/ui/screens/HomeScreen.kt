@@ -352,6 +352,7 @@ fun InfoLine(label: String, value: String, valueColor: Color = MaskText, onClick
 
 @Suppress("unused")
 private fun outcomeColor(o: DnsOutcome): Color = when (o) {
+    DnsOutcome.DOT -> MaskGreen
     DnsOutcome.DOH -> MaskGreen
     DnsOutcome.CACHE -> MaskText
     DnsOutcome.FALLBACK -> MaskWarn

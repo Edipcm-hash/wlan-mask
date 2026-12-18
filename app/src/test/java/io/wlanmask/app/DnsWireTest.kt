@@ -7,7 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 14 checks over the DNS wire helpers (query building, parsing, AAAA stripping). */
+/** 15 checks over the DNS wire helpers (query building, parsing, AAAA stripping, cache IDs). */
 class DnsWireTest {
 
     private fun query(host: String): ByteArray = io.wlanmask.app.dns.DnsBridgeQuery.aRecord(host, id = 0x1234)
@@ -92,6 +92,17 @@ class DnsWireTest {
     }
 
     @Test
+    fun withIdRewritesOnlyTheTransactionId() {
+        val reply = byteArrayOf(0x11, 0x22, 0x81.toByte(), 0x80.toByte(), 0, 1, 0, 1, 0, 0, 0, 0, 7, 4, 5, 6)
+        val query = byteArrayOf(0xAB.toByte(), 0xCD.toByte(), 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0)
+        val before = reply.copyOf()
+        val patched = DnsWire.withId(reply, query)
+        assertEquals(0xABCD, DnsWire.u16(patched, 0))
+        assertEquals(0x1122, DnsWire.u16(reply, 0)) // original untouched
+        assertTrue(before.copyOfRange(2, before.size).contentEquals(patched.copyOfRange(2, patched.size)))
+    }
+
+    @Test
     fun parseRejectsTruncatedAnswer() {
         val q = query("example.com")
         val truncated = q.copyOf(q.size - 2)
@@ -120,3 +131,4 @@ class DnsWireTest {
         assertEquals(4, parsed.answers.first().data.size)
     }
 }
+

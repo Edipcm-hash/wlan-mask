@@ -23,7 +23,8 @@ addRoute("10.7.0.5", 32)        // tun adresi
 addRoute("10.7.0.2", 32)        // DNS köprüsü
 addRoute("10.7.0.0", 24)        // DNS yanıtları için /24
 addDnsServer("10.7.0.2")        // sanal çözümleyici
-// Uygulama VPN dışında bırakılmaz; iç soketler (DoT, DoH, UDP, üst akış TCP) protect() edilir.
+// Uygulama VPN dışında bırakılmaz. DoT, UDP ve üst akış TCP soketleri protect() edilir;
+// DoH istemcisi sabit önyükleme IP'leriyle tünelin kendi TCP yığını üzerinden çalışır.
 ```
 
 `10.7.0.5` bilinçli olarak `10.7.0.2`'den farklıdır: Linux yerel kaynaklı paketleri
@@ -87,7 +88,8 @@ ve terminalde bağlantı başına raporlanır; uygulama kendisi ECH enjekte etme
 - **DoT**: sağlayıcı IP'sine bağlanır, SNI + sertifika ana makine doğrulaması yapar, 6 s
   zaman aşımı; iki başarısızlıktan sonra 60 s devre dışı bırakılır.
 - **DoH**: RFC 8484 `application/dns-message`, OkHttp, 10 s. Sağlayıcı adları sabit
-  önyükleme IP'leriyle çözülür; özel DoH adı alttaki ağ üzerinden çözülür.
+  önyükleme IP'leriyle çözülür; özel DoH adı alttaki ağ üzerinden çözülür. DoH bağlantısı
+  tünelin TCP yığınından geçer (sabit IP olduğu için DNS döngüsü oluşmaz).
 - **Yedek**: yalnızca kullanıcı izin verdiyse ve proxy profili yoksa düz UDP (1.1.1.1, 8.8.8.8, 9.9.9.9).
 - **Önbellek**: TTL'e saygılı, 1024 kayıt.
 - **AAAA filtresi**: IPv4 yanıtı varken AAAA kayıtları çıkarılır (çift yığın kara deliğini önler).
@@ -125,3 +127,4 @@ kilit altında atomiktir.
 - `TcpRelayDirectionTest` — SYN-ACK/ACK/FIN yönü, istemci verisinin yankılanmaması.
 - `ClientHelloSplitterTest`, `TlsRecordSplitterTest`, `TlsEchTest`, `Socks5UdpRelayTest`.
 - Cihaz üstü: `diagnostics.TunnelSelfTest` (DNS, TCP/TLS, SNI) ve `RUN_TEST` yayını.
+

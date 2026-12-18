@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml"><img src="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml/badge.svg" alt="Build"></a>
-  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-182%20passing-3DDC97" alt="Tests"></a>
+  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-184%20passing-3DDC97" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC97" alt="Android 8.0+"></a>
   <a href="docs/PRIVACY.md"><img src="https://img.shields.io/badge/telemetry-none-D71921" alt="No telemetry"></a>
@@ -27,8 +27,10 @@ W-Lan//Mask, Android 8.0+ cihazlarda root gerektirmeden çalışan açık kaynak
 uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden parçalar, DNS'i
 şifreli çözer ve reklamları DNS katmanında engeller.
 
-> **Son sürüm 1.3.0:** "Bağlandı ama internet yok" hatasının iki kök nedeni düzeltildi
-> (TCP yönü + tun fd). Ayrıntı: [sürüm notları](CHANGELOG.md).
+> **Son sürüm 1.3.1 — DNS kararlılık düzeltmesi:** Boşta kalan DoT bağlantısı koptuğunda ilk
+> sorgu anında yeniden bağlanır; DNS önbelleği işlem kimliğini doğru yazar; `google.com`,
+> `youtube.com`, `facebook.com` gibi büyük alan adlarının kendisi reklam listesi tarafından
+> yanlışlıkla engellenmez. Ayrıntı: [sürüm notları](CHANGELOG.md).
 
 ## Neden W-Lan//Mask?
 
@@ -60,11 +62,11 @@ uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden par�
 
 ## İndir
 
-- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.3.0.apk`)
+- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.3.1.apk`)
 - Android 8.0+ (API 26+)
 
 ```bash
-adb install -r WLanMask-1.3.0.apk
+adb install -r WLanMask-1.3.1.apk
 ```
 
 İlk açılışta VPN iznini verin, **Bağlan** halkasına dokunun. PIN kilidi Ayarlar'dan açılır.
@@ -76,17 +78,19 @@ adb install -r WLanMask-1.3.0.apk
 export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # imzalı sürüm (keystore.properties gerekir)
-./gradlew testDebugUnitTest      # 182 birim testi
+./gradlew testDebugUnitTest      # 184 birim testi
 ```
 
 </details>
 
 ## Test ve gizlilik
 
-- **182 birim testi, 0 hata.** Pixel 10 Pro XL / Android 17 üzerinde WiFi ve Vodafone TR LTE ile doğrulandı. Ayrıntı: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
+- **184 birim testi, 0 hata.** Pixel 10 Pro XL / Android 17 üzerinde WiFi ve Vodafone TR LTE ile doğrulandı. Ayrıntı: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
 - **Telemetri yok, reklam yok, üçüncü taraf SDK yok.** DNS şifreli; gezinme geçmişi tutulmaz. Ayrıntı: [docs/PRIVACY.md](docs/PRIVACY.md)
 - **Sorun mu var?** LOG → GITHUB. Günlükler ve teşhis: [docs/DEBUGGING.md](docs/DEBUGGING.md) · Mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
+

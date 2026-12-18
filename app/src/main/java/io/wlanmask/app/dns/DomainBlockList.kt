@@ -7,11 +7,12 @@ import java.util.concurrent.atomic.AtomicLong
  * Suffix-matching domain blocklist.
  *
  * Rules block the domain itself and every subdomain ("doubleclick.net" blocks
- * "ad.doubleclick.net"). A tiny set of exact-only rules exists for domains that
- * are legitimate at the apex but abused on a subdomain.
+ * "ad.doubleclick.net"). A small protected set (google.com, facebook.com, ...)
+ * must never become a suffix rule: those apexes are legitimate, only explicitly
+ * listed ad subdomains such as adservice.google.com may be blocked.
  */
 class DomainBlockList(
-    private val exactOnly: Set<String> = DEFAULT_EXACT_ONLY,
+    private val protectedApex: Set<String> = DEFAULT_PROTECTED_APEX,
 ) {
     private val rules = HashSet<String>(4096)
     private val exceptions = HashSet<String>(256)
@@ -24,7 +25,7 @@ class DomainBlockList(
 
     fun addRule(domain: String): Boolean {
         val d = normalize(domain) ?: return false
-        if (d in exactOnly) return false
+        if (d in protectedApex) return false
         return rules.add(d)
     }
 
@@ -49,7 +50,9 @@ class DomainBlockList(
         var current = h
         while (true) {
             if (current in exceptions) return false
-            if (current in rules || (depth == 0 && current in exactOnly)) {
+            // Never block an apex from DEFAULT_PROTECTED_APEX: being in that set only
+            // prevents it from becoming a suffix rule, it is not a block rule itself.
+            if (current in rules) {
                 hits.incrementAndGet()
                 return true
             }
@@ -110,7 +113,7 @@ class DomainBlockList(
     }
 
     companion object {
-        val DEFAULT_EXACT_ONLY: Set<String> = setOf(
+        val DEFAULT_PROTECTED_APEX: Set<String> = setOf(
             "facebook.com", "instagram.com", "linkedin.com", "twitter.com", "x.com",
             "tiktok.com", "reddit.com", "google.com", "youtube.com", "amazon.com",
             "whatsapp.com", "snapchat.com", "pinterest.com", "spotify.com",

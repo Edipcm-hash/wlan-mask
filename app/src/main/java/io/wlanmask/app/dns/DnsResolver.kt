@@ -55,8 +55,10 @@ class DnsResolver(
         add("dns.quad9.net", "9.9.9.9", "149.112.112.112")
     }
 
+    // Deliberately no custom socketFactory: with fixed bootstrap IPs the DoH request rides
+    // our own VPN tunnel (its TCP stack connects upstream with protected sockets). This
+    // keeps DNS-over-HTTPS working; asking VpnService.protect() for OkHttp's socket failed.
     private val client: OkHttpClient = OkHttpClient.Builder()
-        .socketFactory(io.wlanmask.app.net.ProtectedSocketFactory(protectSocket))
         .dns(io.wlanmask.app.net.BootstrapDns(providerIps, bootstrapDns))
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(8, TimeUnit.SECONDS)
@@ -66,7 +68,6 @@ class DnsResolver(
 
     private val media = "application/dns-message".toMediaType()
     private val fallbackServers = listOf("1.1.1.1", "8.8.8.8", "9.9.9.9")
-    private val fallbackSocket = DatagramSocket().also { runCatching { protectDatagram(it) } }
 
     // --- DNS-over-TLS state -------------------------------------------------
     private val dotLock = Any()
@@ -74,6 +75,7 @@ class DnsResolver(
     private var dotIn: DataInputStream? = null
     private var dotOut: DataOutputStream? = null
     private var dotFailures = 0
+    @Volatile
     private var dotDisabledUntil = 0L
 
     @Volatile var queryCount = 0L
@@ -106,8 +108,12 @@ class DnsResolver(
         if (hit != null && hit.expiresAt > System.currentTimeMillis()) {
             cacheHits++
             queryCount++
-            onResult(DnsResult(hit.response, DnsPath.CACHE, key.substringAfter('|'), 0))
-            cb(hit.response, DnsPath.CACHE)
+            // The cached bytes still carry the transaction ID of the query that filled the
+            // cache. Reusing them verbatim made the system resolver discard the answer
+            // ("DNS no answer") whenever the new query had a different random ID.
+            val cached = DnsWire.withId(hit.response, query)
+            onResult(DnsResult(cached, DnsPath.CACHE, key.substringAfter('|'), 0))
+            cb(cached, DnsPath.CACHE)
             return
         }
         queryCount++
@@ -119,12 +125,28 @@ class DnsResolver(
             if (settings.dnsProvider != io.wlanmask.app.config.DnsProvider.CUSTOM &&
                 System.currentTimeMillis() > dotDisabledUntil
             ) {
-                response = runCatching { dotQuery(normalized) }.getOrNull()
-                if (response != null) path = DnsPath.DOT
+                var attempt = runCatching { dotQuery(normalized) }
+                if (attempt.isFailure) {
+                    // Idle DoT connections are commonly closed by the server. Drop the
+                    // dead socket and retry once right away so this query still gets an
+                    // answer from DoT instead of falling through to DoH/UDP.
+                    noteDotFailure(attempt.exceptionOrNull())
+                    if (dotFailures < 2) {
+                        attempt = runCatching { dotQuery(normalized) }
+                        if (attempt.isFailure) noteDotFailure(attempt.exceptionOrNull())
+                    }
+                }
+                response = attempt.getOrNull()
+                if (response != null) {
+                    path = DnsPath.DOT
+                    synchronized(dotLock) { dotFailures = 0 }
+                }
             }
             // 2) DNS-over-HTTPS
             if (response == null) {
-                response = runCatching { doh(normalized) }.getOrNull()
+                response = runCatching { doh(normalized) }
+                    .onFailure { Logs.w("Dns", "DoH failed: ${it.javaClass.simpleName}: ${it.message}") }
+                    .getOrNull()
                 if (response != null) path = DnsPath.DOH
             }
             // 3) Opt-in plaintext fallback
@@ -195,7 +217,6 @@ class DnsResolver(
         try {
             socket.tcpNoDelay = true
             if (!protectSocket(socket)) throw java.io.IOException("protect failed")
-            dotFailures = 0
             socket.connect(InetSocketAddress(dotIp(), 853), 6000)
             socket.soTimeout = 6000
             val factory: SSLSocketFactory = SSLContext.getInstance("TLS").apply { init(null, null, null) }.socketFactory
@@ -211,12 +232,25 @@ class DnsResolver(
             Logs.i("Dns", "DoT channel established to $host")
         } catch (t: Throwable) {
             runCatching { socket.close() }
+            throw t
+        }
+    }
+
+    /**
+     * A DoT server may close an idle TLS connection. The old code kept the dead socket
+     * in place, so every later query failed on it. Drop it so the next query reconnects.
+     * Only two consecutive failures temporarily disable DoT (DoH takes over meanwhile).
+     */
+    private fun noteDotFailure(t: Throwable?) {
+        synchronized(dotLock) {
+            closeDot()
             dotFailures++
             if (dotFailures >= 2) {
                 dotDisabledUntil = System.currentTimeMillis() + 60_000
-                Logs.w("Dns", "DoT unavailable, falling back to DoH for 60s (${t.message})")
+                Logs.w("Dns", "DoT unavailable, falling back to DoH for 60s (${t?.message})")
+            } else {
+                Logs.d("Dns", "DoT query failed, will reconnect: ${t?.message}")
             }
-            throw t
         }
     }
 
@@ -247,17 +281,23 @@ class DnsResolver(
 
     private fun fallback(query: ByteArray): ByteArray? {
         for (server in fallbackServers) {
+            // A fresh, protected socket per attempt: no shared receive buffer across the
+            // four resolver threads and no stale source address after a network change.
+            val socket = DatagramSocket()
             try {
+                if (!protectDatagram(socket)) throw java.io.IOException("protect failed")
                 val addr = InetAddress.getByName(server)
-                fallbackSocket.soTimeout = 2000
-                fallbackSocket.send(DatagramPacket(query, query.size, addr, 53))
+                socket.soTimeout = 2000
+                socket.send(DatagramPacket(query, query.size, addr, 53))
                 val buf = ByteArray(4096)
                 val reply = DatagramPacket(buf, buf.size)
-                fallbackSocket.receive(reply)
+                socket.receive(reply)
                 val out = reply.data.copyOfRange(reply.offset, reply.offset + reply.length)
                 if (out.size >= 12) return out
             } catch (t: Throwable) {
-                Logs.d("Dns", "fallback $server failed: ${t.message}")
+                Logs.w("Dns", "fallback $server failed: ${t.javaClass.simpleName}: ${t.message}")
+            } finally {
+                runCatching { socket.close() }
             }
         }
         return null
@@ -284,7 +324,6 @@ class DnsResolver(
         synchronized(dotLock) { closeDot() }
         runCatching { client.dispatcher.executorService.shutdown() }
         runCatching { client.connectionPool.evictAll() }
-        runCatching { fallbackSocket.close() }
     }
 
     companion object {
@@ -293,3 +332,7 @@ class DnsResolver(
         }
     }
 }
+
+
+
+

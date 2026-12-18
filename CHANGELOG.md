@@ -1,5 +1,46 @@
 # Sürüm Notları
 
+## 1.3.1 — 2026-12-18
+
+"Bağlantı kurulduktan ~20 saniye sonra internet gidiyor" geri bildirimi üzerine yapılan
+DNS kararlılık düzeltmesi.
+
+### Kök nedenler ve düzeltmeler
+
+- **Boşta kalan DoT bağlantısı**: Cloudflare DoT bağlantısını kısa süre boşta kalınca kapatıyor;
+  uygulama ölü soketi kullanmaya devam ediyor, sonraki DNS sorgusu başarısız oluyordu.
+  Artık sorgu başarısız olunca soket kapatılıp **hemen yeniden bağlanılıyor** ve ilk sorgu
+  DoT üzerinden cevaplanıyor. 30+ saniye boşta bekledikten sonra tarayıcı/uygulamalar çalışıyor.
+- **Reklam listesi büyük alan adlarını engelliyordu**: `google.com`, `youtube.com`,
+  `facebook.com`, `whatsapp.com` gibi 19 yaygın alan adı, "apex korumalı" listesindeydi ama
+  `isBlocked()` bunları tam eşleşmede engelli sayıyordu. Bu yüzden apex alan adlarını kullanan
+  uygulamalar/siteler açılmıyordu. Liste artık yalnızca alt alan adı kurallarının bu
+  apex'lere bulaşmasını engelliyor; `adservice.google.com` gibi gerçek reklam alan adları
+  engellenmeye devam ediyor.
+- **DNS önbelleği işlem kimliği**: Önbellekten dönen yanıt, eski sorgunun transaction ID'sini
+  taşıyordu; sistem çözümleyicisi bu yanıtı bazen reddedip "DNS no answer" veriyordu.
+  Önbellek isabetlerinde ID artık gelen sorguya göre yazılıyor.
+- **DoH yedeği**: OkHttp soket factory'si `VpnService.protect()` başarısız olunca DoH hiç
+  çalışmıyordu. DoH istemcisi artık sabit sağlayıcı IP'leriyle tünelin kendi TCP yığını
+  üzerinden çalışıyor; DoT erişilemezse devreye girebiliyor.
+- **DoT yedeği**: DoH başarısız olduğunda düz UDP yedeği her denemede yeni, korumalı bir
+  `DatagramSocket` kullanıyor (eşzamanlı sorgular arasında tampon karışması yok).
+- DNS günlüğü artık `DOT` ile `DOH` ayrımını doğru gösteriyor.
+- Test: yanlış kırılgan `TlsRecordSplitterTest` iddiası (rastgele son parçanın 64 bayttan
+  küçük olabilmesi) düzeltildi.
+
+### Doğrulama
+
+- **184 birim testi, 0 hata** (`DnsWireTest` +1 işlem kimliği testi, `DomainBlockListTest` +1
+  apex testi).
+- Pixel 10 Pro XL / Android 17:
+  - Bağlantıdan ~15 sn sonra DoT'un boşta kapanması logda görüldü (`DoT query failed`) ve
+    aynı sorgu yeniden bağlanmayla cevaplandı.
+  - Soğuk bekleme sonrası `google.com`, `example.com`, `www.youtube.com`,
+    `www.facebook.com` çözüldü; uygulama içi TEST: TLS 1.3 + DNS + SNI bölme geçti.
+  - WiFi ve Vodafone TR LTE üzerinde aynı senaryo doğrulandı.
+  - DoH yedeği, DoT geçici olarak devre dışı bırakılarak ayrıca test edildi.
+
 ## 1.3.0 — 2026-12-18
 
 Gerçek cihazda (Pixel 10 Pro XL, Android 17, Vodafone TR hücresel + WiFi) bulunan
