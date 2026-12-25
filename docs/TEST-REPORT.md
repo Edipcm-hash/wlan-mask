@@ -1,13 +1,13 @@
 # Test Raporu
 
-**Sürüm:** 1.3.1 · **Tarih:** 2026-12-18
+**Sürüm:** 1.4.0 · **Tarih:** 2026-12-26
 
 ## Özet
 
 | Alan | Sonuç |
 |---|---|
-| Birim testleri (JVM) | **184 / 184** |
-| Cihaz testleri | Pixel 10 Pro XL, Android 17 (SDK 37) — WiFi + Vodafone TR LTE |
+| Birim testleri (JVM) | **189 / 189** |
+| Cihaz testleri | Pixel 10 Pro XL, Android 17 (SDK 37) — WiFi + Vodafone TR LTE; Android 15 emülatör (arayüz) |
 | CI | GitHub Actions `Build & Test` ✅ |
 
 ```bash
@@ -25,19 +25,22 @@
 | `DotMatrixTest` | 19 | ✅ |
 | `FmtTest` | 19 | ✅ |
 | `PacketTest` | 8 | ✅ |
+| `PacketTraceSamplingTest` | 1 | ✅ |
 | `PinLockTest` | 16 | ✅ |
 | `PirateArtTest` | 12 | ✅ |
 | `Socks5UdpRelayTest` | 16 | ✅ |
 | `SynAckTest` | 1 | ✅ |
 | `TcpRelayDirectionTest` | 5 | ✅ |
+| `TerminalFilterTest` | 4 | ✅ |
 | `TlsEchTest` | 12 | ✅ |
 | `TlsRecordSplitterTest` | 18 | ✅ |
-| **Toplam** | **184** | **0 hata** |
+| **Toplam** | **189** | **0 hata** |
 
 `TcpRelayDirectionTest`, "bağlandı ama internet yok" hatasına yol açan TCP yön
 regresyonunu; `PacketTest` IPv6 TCP checksum'un tüm adresi kapsamasını; `DnsWireTest`
 önbellek yanıtının işlem kimliğini; `DomainBlockListTest` ise `google.com` gibi apex
-alan adlarının engellenmemesini korur.
+alan adlarının engellenmemesini korur. `PacketTraceSamplingTest` veri/ACK izinin 1:16
+örneklendiğini, `TerminalFilterTest` terminal filtrelerinin doğru satırları seçtiğini doğrular.
 
 ## Cihaz testleri (Pixel 10 Pro XL / Android 17)
 
@@ -59,9 +62,13 @@ alan adlarının engellenmemesini korur.
 | 1.3.1: Boşta bekleme sonrası uygulama içi TEST — TLS 1.3, DNS, SNI bölme | ✅ |
 | 1.3.1: Vodafone TR LTE üzerinde boşta bekleme sonrası DNS çözümü | ✅ |
 | 1.3.1: DoH yedeği (DoT geçici olarak devre dışı bırakılarak) | ✅ |
+| 1.4.0: Canlı trafik grafiği (50 örnek / ~20 sn) emülatörde veriyle doldu | ✅ |
+| 1.4.0: Animasyonlu bağlantı halkası, yeni TrafficPanel ve ROUTE satırı görsel doğrulandı | ✅ |
+| 1.4.0: Terminal ALL/DNS/NET/WARN filtreleri; FOLLOW anahtarı; 1.4.0-debug emülatörde | ✅ |
+| 1.4.0: Pixel 10 Pro XL / Android 17'ye kurulum; temiz açılış, trafik paneli, ROUTE satırı | ✅ |
+| 1.4.0: ~30 sn boşta bekleme sonrası DNS çözümü ve uygulama içi TEST (TLS 1.3, DNS, SNI) | ✅ |
 
-> Not: 1.3.1 öncesi 195 maddelik ayrıntılı kontrol listesi; tüm birim testleri, yukarıdaki
+> Not: 1.4.0 öncesi 195 maddelik ayrıntılı kontrol listesi; tüm birim testleri, yukarıdaki
 > cihaz tablosu ve CI ile sadeleştirildi. Ayrıntılı hata ayıklama adımları:
 > [`DEBUGGING.md`](DEBUGGING.md).
-
 

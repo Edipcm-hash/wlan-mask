@@ -36,6 +36,12 @@ data class NetSnapshot(
     val loading: Boolean = false,
 )
 
+/** Rolling speed samples for the home-screen traffic graph (one sample per poll). */
+data class SpeedHistory(
+    val down: List<Long> = emptyList(),
+    val up: List<Long> = emptyList(),
+)
+
 data class UiState(
     val settings: TunnelSettings = TunnelSettings(),
     val tunnel: TunnelUiState = TunnelUiState(),
@@ -47,6 +53,7 @@ data class UiState(
     val loaded: Boolean = false,
     val speedUp: Long = 0,
     val speedDown: Long = 0,
+    val speedHistory: SpeedHistory = SpeedHistory(),
     val unlocked: Boolean = false,
     val pinError: Boolean = false,
 )
@@ -64,10 +71,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val pinError = MutableStateFlow(false)
     private val speedUp = MutableStateFlow(0L)
     private val speedDown = MutableStateFlow(0L)
+    private val speedHistory = MutableStateFlow(SpeedHistory())
 
     private var lastUp = 0L
     private var lastDown = 0L
     private var lastSpeedAt = 0L
+    /** UI-state polling is paused while the activity is not visible: saves CPU and battery. */
+    @Volatile
+    private var uiVisible = false
+
+    fun setUiVisible(visible: Boolean) {
+        if (uiVisible == visible) return
+        uiVisible = visible
+        // Re-baseline the speed counters on return so a long pause cannot create a fake spike.
+        if (visible) lastSpeedAt = 0L
+    }
 
     init {
         viewModelScope.launch {
@@ -75,6 +93,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (!repo.current().pinEnabled) unlocked.value = true
             var lastConnection = mask.tunnelState.state.value.connection
             while (isActive) {
+                if (!uiVisible) {
+                    delay(500)
+                    continue
+                }
                 val v = mask.dnsLog.version
                 if (v != dnsVersion.value) dnsVersion.value = v
                 val lv = Logs.count()
@@ -86,6 +108,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (connection == ConnectionState.CONNECTED) {
                     mask.tunnelState.refreshStats()
                     computeSpeed()
+                } else if (speedUp.value != 0L || speedDown.value != 0L || speedHistory.value.down.isNotEmpty()) {
+                    speedUp.value = 0
+                    speedDown.value = 0
+                    speedHistory.value = SpeedHistory()
+                    lastSpeedAt = 0L
                 }
                 if (connection != lastConnection) {
                     // Refresh the ISP panel once the default network actually changed.
@@ -116,13 +143,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val dd = (snap.bytesDown - lastDown).coerceAtLeast(0)
         speedUp.value = du * 1000 / dt
         speedDown.value = dd * 1000 / dt
+        val previous = speedHistory.value
+        speedHistory.value = SpeedHistory(
+            down = (previous.down + speedDown.value).takeLast(GRAPH_SAMPLES),
+            up = (previous.up + speedUp.value).takeLast(GRAPH_SAMPLES),
+        )
         lastUp = snap.bytesUp
         lastDown = snap.bytesDown
         lastSpeedAt = now
     }
 
     private val unlockState = combine(unlocked, pinError) { u, e -> u to e }
-    private val speedState = combine(speedUp, speedDown) { u, d -> u to d }
+    private val speedState = combine(speedUp, speedDown, speedHistory) { u, d, h -> Triple(u, d, h) }
     private val coreState = combine(
         repo.settings,
         mask.tunnelState.state,
@@ -146,6 +178,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             loaded = true,
             speedUp = side.third.first,
             speedDown = side.third.second,
+            speedHistory = side.third.third,
             unlocked = side.second.first || !s.pinEnabled,
             pinError = side.second.second,
         )
@@ -185,6 +218,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         mask.tunnelState.setDisconnected()
         speedUp.value = 0
         speedDown.value = 0
+        speedHistory.value = SpeedHistory()
         lastSpeedAt = 0
         // 3) verify: if the VPN interface is still up after two seconds, force-stop the
         //    service so Android drops the tun and the key icon disappears.
@@ -272,4 +306,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun snapshotLogs(): List<Logs.Line> = Logs.dump()
+
+    companion object {
+        /** 50 samples at a 400 ms poll = the last ~20 seconds shown in the traffic graph. */
+        const val GRAPH_SAMPLES = 50
+    }
 }

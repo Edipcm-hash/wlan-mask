@@ -41,6 +41,7 @@ class MaskVpnService : VpnService() {
     private var settings: TunnelSettings = TunnelSettings()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var notifyJob: Job? = null
+    private var lastNotifyText: String? = null
 
     private val app get() = MaskApp.get()
 
@@ -66,6 +67,7 @@ class MaskVpnService : VpnService() {
     }
 
     private fun startTunnel() {
+        lastNotifyText = null
         val validation = settings.validate()
         if (validation != null) {
             fail(validation)
@@ -216,6 +218,10 @@ class MaskVpnService : VpnService() {
             formatBytes(s.bytesUp),
             formatBytes(s.bytesDown),
         )
+        // The counters change every 3 s only when traffic is flowing. Redrawing the
+        // notification with identical text woke the system notification shade for nothing.
+        if (text == lastNotifyText) return
+        lastNotifyText = text
         val nm = getSystemService(NotificationManager::class.java)
         runCatching {
             nm.notify(NOTIFICATION_ID, buildNotification(text))
@@ -371,5 +377,3 @@ class MaskVpnService : VpnService() {
         }
     }
 }
-
-

@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml"><img src="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml/badge.svg" alt="Build"></a>
-  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-184%20passing-3DDC97" alt="Tests"></a>
+  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-189%20passing-3DDC97" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC97" alt="Android 8.0+"></a>
   <a href="docs/PRIVACY.md"><img src="https://img.shields.io/badge/telemetry-none-D71921" alt="No telemetry"></a>
@@ -27,19 +27,18 @@ W-Lan//Mask, Android 8.0+ cihazlarda root gerektirmeden çalışan açık kaynak
 uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden parçalar, DNS'i
 şifreli çözer ve reklamları DNS katmanında engeller.
 
-> **Son sürüm 1.3.1 — DNS kararlılık düzeltmesi:** Boşta kalan DoT bağlantısı koptuğunda ilk
-> sorgu anında yeniden bağlanır; DNS önbelleği işlem kimliğini doğru yazar; `google.com`,
-> `youtube.com`, `facebook.com` gibi büyük alan adlarının kendisi reklam listesi tarafından
-> yanlışlıkla engellenmez. Ayrıntı: [sürüm notları](CHANGELOG.md).
+> **Son sürüm 1.4.0 — performans + arayüz:** Canlı trafik grafiği, animasyonlu bağlantı
+> halkası, filtreli terminal; paket izi örnekleme, arka planda duraklatılan arayüz yoklaması
+> ve sınırlı DNS önbelleği. Ayrıntı: [sürüm notları](CHANGELOG.md).
 
 ## Neden W-Lan//Mask?
 
 - **Sunucusuz DPI atlatma** — SNI, RECORD, FIXED ve RANDOM bölme; TLS 1.3 kayıt bölme; ECH algılama; trafik maskeleme.
 - **Şifreli DNS + reklam engelleme** — DoT birincil, DoH yedek; 328 taban kural + PARANOID genişletmesi; engellenen sorgular cihazdan çıkmaz.
 - **QUIC / WebRTC / torrent** — Akış başına korumalı UDP; SOCKS5'te UDP ASSOCIATE; 1 MiB soket tamponları ve TCP batching.
-- **Gerçek tanılama** — Canlı terminal, ISS / IP / ASN / hız, tünel içi TEST, son 120 paketin izi; LOG ekranından COPY / SHARE / GitHub issue.
+- **Gerçek tanılama** — Filtreli canlı terminal, canlı trafik grafiği, ISS / IP / ASN / hız, tünel içi TEST, örneklenmiş paket izi; LOG ekranından COPY / SHARE / GitHub issue.
 - **Gizlilik ve kontrol** — PIN kilidi, cihaz bilgisi, DNS-only güvenli mod ve hızlı ayar kutucuğu.
-- **Mono-Grid arayüz** — Saf siyah zemin, nokta-matris tipografi, tek kırmızı aksan. Ekstra: 5 sn basılı tutunca korsan easter egg; **PLAY WITH ME**.
+- **Mono-Grid arayüz** — Saf siyah zemin, nokta-matris tipografi, tek kırmızı aksan, hareketli bağlantı halkası. Ekstra: 5 sn basılı tutunca korsan easter egg; **PLAY WITH ME**.
 
 ## Ekran görüntüleri
 
@@ -62,11 +61,11 @@ uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden par�
 
 ## İndir
 
-- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.3.1.apk`)
+- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.0.apk`)
 - Android 8.0+ (API 26+)
 
 ```bash
-adb install -r WLanMask-1.3.1.apk
+adb install -r WLanMask-1.4.0.apk
 ```
 
 İlk açılışta VPN iznini verin, **Bağlan** halkasına dokunun. PIN kilidi Ayarlar'dan açılır.
@@ -78,19 +77,20 @@ adb install -r WLanMask-1.3.1.apk
 export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # imzalı sürüm (keystore.properties gerekir)
-./gradlew testDebugUnitTest      # 184 birim testi
+./gradlew testDebugUnitTest      # 189 birim testi
 ```
 
 </details>
 
 ## Test ve gizlilik
 
-- **184 birim testi, 0 hata.** Pixel 10 Pro XL / Android 17 üzerinde WiFi ve Vodafone TR LTE ile doğrulandı. Ayrıntı: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
+- **189 birim testi, 0 hata.** Pixel 10 Pro XL / Android 17 üzerinde WiFi ve Vodafone TR LTE ile doğrulandı. Ayrıntı: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
 - **Telemetri yok, reklam yok, üçüncü taraf SDK yok.** DNS şifreli; gezinme geçmişi tutulmaz. Ayrıntı: [docs/PRIVACY.md](docs/PRIVACY.md)
 - **Sorun mu var?** LOG → GITHUB. Günlükler ve teşhis: [docs/DEBUGGING.md](docs/DEBUGGING.md) · Mimari: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Lisans
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
 
 

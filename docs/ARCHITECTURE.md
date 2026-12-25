@@ -128,3 +128,20 @@ kilit altında atomiktir.
 - `ClientHelloSplitterTest`, `TlsRecordSplitterTest`, `TlsEchTest`, `Socks5UdpRelayTest`.
 - Cihaz üstü: `diagnostics.TunnelSelfTest` (DNS, TCP/TLS, SNI) ve `RUN_TEST` yayını.
 
+## 6. Performans notları (1.4.0)
+
+- **Paket izi örnekleme:** SYN/FIN/RST el sıkışmaları ve DNS her zaman kaydedilir; diğer
+  TCP/UDP paketleri 1:16 örneklenir. Yüksek hızlı akışta her paket için adres biçimleme
+  ve kilit maliyeti ortadan kalkar (`PacketTrace.acceptBulk`).
+- **Arka planda UI yoklaması duraklar:** `MainViewModel.setUiVisible(false)` iken istatistik,
+  günlük ve ağ bilgisi döngüsü ağır iş yapmaz; uygulama öne gelince 400 ms'lik canlı akış
+  yeniden başlar. Hız geçmişi bağlantı kesilince sıfırlanır.
+- **Bildirim tekilleştirme:** `MaskVpnService.notifyState` metin değişmedikçe bildirimi
+  yeniden çizmez; boşta duran bildirim şeridi gereksiz uyanmaz.
+- **Sınırlı DNS önbelleği:** TTL önbelleği en fazla 1024 kayıt tutar; süresi dolanlar
+  temizlenir, taşma durumunda en eski kayıtlar çıkarılır.
+- **Arayüz maliyeti:** `ConnectRing` animasyonu yalnızca bağlı/bağlanıyor durumunda çalışır;
+  trafik grafiği 50 örneklik (≈20 sn) sabit pencere kullanır; terminal en fazla 400 satırı
+  filtreli `LazyColumn` ile çizer.
+- **DNS önbelleği işlem kimliği:** Önbellek isabetlerinde yanıtın transaction ID'si gelen
+  sorguya yazılır (`DnsWire.withId`).

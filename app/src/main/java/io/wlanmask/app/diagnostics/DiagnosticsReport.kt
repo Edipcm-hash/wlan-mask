@@ -98,6 +98,7 @@ object DiagnosticsReport {
         sb.appendLine()
 
         sb.appendLine("[packet trace]")
+        sb.appendLine("SYN/FIN/RST and DNS complete; other TCP/UDP packets sampled 1:16")
         sb.appendLine(io.wlanmask.app.diagnostics.PacketTrace.format(120))
         sb.appendLine()
         sb.appendLine("[tunnel self test]")
@@ -149,4 +150,3 @@ object DiagnosticsReport {
         "/proc/sys/net/ipv4/conf/tun0/rp_filter",
     )
 }
-

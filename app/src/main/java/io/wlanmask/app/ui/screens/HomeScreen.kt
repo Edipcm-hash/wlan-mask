@@ -36,6 +36,7 @@ import io.wlanmask.app.ui.NetSnapshot
 import io.wlanmask.app.ui.UiState
 import io.wlanmask.app.ui.screenInsets
 import io.wlanmask.app.ui.components.RingConnectButton
+import io.wlanmask.app.ui.components.TrafficGraph
 import io.wlanmask.app.ui.glyph.DotMatrixText
 import io.wlanmask.app.ui.glyph.GlyphLogo
 import io.wlanmask.app.ui.theme.MaskAccent
@@ -100,7 +101,7 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(24.dp))
-        SpeedRow(state)
+        TrafficPanel(state)
 
         if (connected && state.tunnel.stats.uptimeMs > 20_000 &&
             state.tunnel.stats.bytesDown == 0L && state.tunnel.stats.bytesUp < 4096
@@ -206,27 +207,62 @@ private fun GlyphButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SpeedRow(state: UiState) {
-    val s = state.tunnel.stats
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Metric("DOWN", Fmt.speed(state.speedDown), MaskGreen, Modifier.weight(1f))
-        Metric("UP", Fmt.speed(state.speedUp), MaskText, Modifier.weight(1f))
-        Metric("BLOCK", Fmt.count(s.adsBlocked), MaskAccent, Modifier.weight(1f))
+private fun TrafficPanel(state: UiState) {
+    val live = state.tunnel.connection == ConnectionState.CONNECTED
+    val history = state.speedHistory
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("TRAFFIC", style = MaterialTheme.typography.labelSmall, color = MaskMuted)
+            Spacer(Modifier.weight(1f))
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(if (live) MaskGreen else MaskMuted),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (live) "LIVE · LAST 20 S" else "IDLE",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (live) MaskGreen else MaskMuted,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TrafficStat("DOWN", Fmt.speed(state.speedDown), MaskGreen, Modifier.weight(1f))
+            TrafficStat("UP", Fmt.speed(state.speedUp), MaskText, Modifier.weight(1f))
+            TrafficStat("BLOCK", Fmt.count(state.tunnel.stats.adsBlocked), MaskAccent, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(12.dp))
+        TrafficGraph(
+            down = history.down,
+            up = history.up,
+            maxSamples = io.wlanmask.app.ui.MainViewModel.GRAPH_SAMPLES,
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("↓ DOWNLOAD", style = MaterialTheme.typography.labelSmall, color = MaskGreen)
+            Spacer(Modifier.width(12.dp))
+            Text("↑ UPLOAD", style = MaterialTheme.typography.labelSmall, color = MaskText.copy(alpha = 0.65f))
+            Spacer(Modifier.weight(1f))
+            val peak = maxOf(history.down.maxOrNull() ?: 0L, history.up.maxOrNull() ?: 0L)
+            Text("PEAK ${Fmt.speed(peak)}", style = MaterialTheme.typography.labelSmall, color = MaskMuted)
+        }
     }
 }
 
 @Composable
-private fun Metric(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaskSurface)
-            .border(1.dp, MaskLine, RoundedCornerShape(14.dp))
-            .padding(vertical = 14.dp, horizontal = 12.dp),
-    ) {
+private fun TrafficStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaskMuted)
-        Spacer(Modifier.height(6.dp))
-        Text(value, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -265,6 +301,11 @@ private fun ShieldPanel(
             )
         }
         Spacer(Modifier.height(10.dp))
+        InfoLine(
+            "ROUTE",
+            state.tunnel.profileSummary.ifBlank { state.settings.summary() },
+            valueColor = MaskAccent,
+        )
         InfoLine("ADS BLOCKED", Fmt.count(state.tunnel.stats.adsBlocked))
         InfoLine("DNS QUERIES", Fmt.count(state.tunnel.stats.dnsQueries))
         InfoLine("SESSIONS", "${state.tunnel.stats.activeConnections} / ${state.tunnel.stats.connections}")
@@ -362,6 +403,5 @@ private fun outcomeColor(o: DnsOutcome): Color = when (o) {
 
 @Suppress("unused")
 private fun emptyStats() = TunnelStats.Snapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-
 
 

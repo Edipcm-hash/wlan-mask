@@ -184,13 +184,16 @@ class TunnelCore(
 
     private fun handleTcp(buf: ByteArray, p: Ip.Parsed) {
         val seg = Tcp.parse(buf, p.offset, p.length) ?: return
-        io.wlanmask.app.diagnostics.PacketTrace.recordOutbound(
-            buf, p.length, p,
-            io.wlanmask.app.diagnostics.PacketTrace.TcpSegmentLike(
-                seg.srcPort, seg.dstPort, seg.flags,
-                seg.seq.toLong() and 0xFFFFFFFFL, seg.ack.toLong() and 0xFFFFFFFFL,
-            ),
-        )
+        val tcpHandshake = seg.flags and (Tcp.SYN or Tcp.FIN or Tcp.RST) != 0
+        if (tcpHandshake || io.wlanmask.app.diagnostics.PacketTrace.acceptBulk()) {
+            io.wlanmask.app.diagnostics.PacketTrace.recordOutbound(
+                buf, p.length, p,
+                io.wlanmask.app.diagnostics.PacketTrace.TcpSegmentLike(
+                    seg.srcPort, seg.dstPort, seg.flags,
+                    seg.seq.toLong() and 0xFFFFFFFFL, seg.ack.toLong() and 0xFFFFFFFFL,
+                ),
+            )
+        }
         val srcIp = InetAddress.getByAddress(p.src).hostAddress ?: return
         val dstIp = InetAddress.getByAddress(p.dst).hostAddress ?: return
         val key = "$srcIp:${seg.srcPort}>$dstIp:${seg.dstPort}"
@@ -578,15 +581,24 @@ class TunnelCore(
                 when (p.protocol) {
                     Ip.PROTO_TCP -> {
                         val seg = Tcp.parse(buf, p.offset, p.length)
-                        io.wlanmask.app.diagnostics.PacketTrace.recordInbound(
-                            buf, p.length, p.version, p.protocol, p.src, p.dst,
-                            seg?.srcPort ?: 0, seg?.dstPort ?: 0, seg?.flags ?: 0,
-                        )
+                        val tcpHandshake = (seg?.flags ?: 0) and (Tcp.SYN or Tcp.FIN or Tcp.RST) != 0
+                        if (tcpHandshake || io.wlanmask.app.diagnostics.PacketTrace.acceptBulk()) {
+                            io.wlanmask.app.diagnostics.PacketTrace.recordInbound(
+                                buf, p.length, p.version, p.protocol, p.src, p.dst,
+                                seg?.srcPort ?: 0, seg?.dstPort ?: 0, seg?.flags ?: 0,
+                            )
+                        }
                     }
-                    Ip.PROTO_UDP -> io.wlanmask.app.diagnostics.PacketTrace.recordInbound(
-                        buf, p.length, p.version, p.protocol, p.src, p.dst,
-                        Ip.readU16(buf, p.offset), Ip.readU16(buf, p.offset + 2), 0,
-                    )
+                    Ip.PROTO_UDP -> {
+                        val sport = Ip.readU16(buf, p.offset)
+                        val dport = Ip.readU16(buf, p.offset + 2)
+                        if (sport == 53 || dport == 53 || io.wlanmask.app.diagnostics.PacketTrace.acceptBulk()) {
+                            io.wlanmask.app.diagnostics.PacketTrace.recordInbound(
+                                buf, p.length, p.version, p.protocol, p.src, p.dst,
+                                sport, dport, 0,
+                            )
+                        }
+                    }
                 }
             }
         }

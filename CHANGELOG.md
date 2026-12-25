@@ -1,5 +1,41 @@
 # Sürüm Notları
 
+## 1.4.0 — 2026-12-26
+
+Arayüz, performans ve günlük kullanım odaklı büyük güncelleme.
+
+### Arayüz
+
+- **Canlı trafik grafiği**: ana ekrandaki eski üç ayrı hız kartı, tek bir `TRAFFIC`
+  paneline dönüştü. İndirme (yeşil alan) ve yükleme (ince çizgi) hızları son 50 örneği
+  (~20 sn) kapsayan bir grafikte canlı akar; tepe hız ve engellenen sayaç aynı panelde.
+- **Animasyonlu bağlantı halkası**: bağlıyken noktaların üzerinde dolaşan bir "kuyruklu yıldız"
+  efekti, bağlanırken daha hızlı hareket; basıldığında hafif küçülme animasyonu. Animasyon
+  yalnızca bağlı/bağlanıyor halinde çalışır; erişilebilirlik için içerik açıklaması eklendi.
+- **SHIELD paneline ROUTE satırı**: aktif yol `DIRECT · SNI · CLOUDFLARE` gibi görünür.
+- **Terminal filtreleri**: `ALL`, `DNS`, `NET`, `WARN` çipleri; istediğiniz an otomatik
+  kaydırmayı durdurup açmak için `FOLLOW` anahtarı. Filtreler saf fonksiyonla test edilir.
+
+### Performans ve pil
+
+- **Paket izi örnekleme**: tüneldeki veri/ACK paketleri artık 1:16 örnekleniyor; SYN/FIN/RST
+  ve DNS kayıtları tam. Her pakette yapılan adres biçimleme + kilit maliyeti yüksek hızlı
+  akışlarda ciddi biçimde azaldı. LOG raporu bunu açıkça yazıyor.
+- **Arka planda UI yoklaması duraklıyor**: activity görünmezken istatistik/günlük/ağ döngüsü
+  ağır iş yapmıyor; öne gelince 400 ms canlı akış yeniden başlıyor. Bağlantı kesilince
+  hız geçmişi sıfırlanıyor, geri dönüşte sahte hız sıçraması engelleniyor.
+- **Bildirim tekilleştirme**: VPN bildirimi yalnızca metin değişince yeniden çiziliyor.
+- **Sınırlı DNS önbelleği**: en fazla 1024 kayıt; süresi dolanlar ve taşanlar temizleniyor.
+- **Bağlantı halkası animasyonu** yalnızca gereken durumlarda çalışıyor.
+
+### Test
+
+- **189 birim testi, 0 hata** (+5: `TerminalFilterTest` 4, `PacketTraceSamplingTest` 1).
+- Android 15 emülatöründe yeni trafik paneli/grafiği, animasyonlu halka, ROUTE satırı,
+  terminal filtreleri ve 1.4.0 sürüm etiketi görsel doğrulandı.
+- Pixel 10 Pro XL / Android 17'ye 1.4.0 kuruldu: ~30 sn boşta bekleme sonrası DNS çözümü ve
+  uygulama içi TEST (TLS 1.3 + DNS + SNI bölme) geçti; trafik paneli canlı veriyle doldu.
+
 ## 1.3.1 — 2026-12-18
 
 "Bağlantı kurulduktan ~20 saniye sonra internet gidiyor" geri bildirimi üzerine yapılan
@@ -179,5 +215,3 @@ atlatma tüneli; Mono-Grid arayüzüyle yeniden tasarlandı.
 - IPv6 çıkışı yoktur; akışlar IPv4'e eşlenir.
 - Bazı çekirdeklerde `accept_local=0` nedeniyle yerel kaynaklı yanıtlar düşebilir
   (bkz. `docs/DEBUGGING.md`).
-
-

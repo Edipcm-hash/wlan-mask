@@ -5,6 +5,7 @@ import io.wlanmask.app.net.Tcp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Bounded ring of the last N packets seen by the tunnel, decoded enough to tell whether
@@ -30,7 +31,15 @@ object PacketTrace {
     )
 
     private val ring = ArrayDeque<Entry>(CAPACITY)
+    private val bulkCounter = AtomicLong(0)
     @Volatile var enabled: Boolean = true
+
+    /**
+     * Data and pure-ACK packets are sampled 1:16; SYN/FIN/RST handshakes and DNS are
+     * always kept. Formatting every packet on a gigabit-class flow was pure overhead on
+     * the tunnel reader thread. Returns true once every 16 calls.
+     */
+    fun acceptBulk(): Boolean = (bulkCounter.incrementAndGet() and 15L) == 0L
 
     fun recordOutbound(buf: ByteArray, len: Int, parsed: Ip.Parsed, seg: TcpSegmentLike?) {
         if (!enabled) return

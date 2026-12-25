@@ -165,7 +165,7 @@ class DnsResolver(
                     bytes
                 }
                 rememberAnswers(stripped)
-                cache[key] = CacheEntry(stripped, System.currentTimeMillis() + DnsWire.minTtl(stripped) * 1000L)
+                putCache(key, CacheEntry(stripped, System.currentTimeMillis() + DnsWire.minTtl(stripped) * 1000L))
                 stripped
             }
             if (answer == null) failures++
@@ -320,6 +320,21 @@ class DnsResolver(
         }
     }
 
+    /**
+     * Bounded TTL cache: purge expired entries first, then evict oldest-ish entries
+     * until the table is back under the cap. Long-running sessions used to grow this
+     * map without limit even though every entry expired.
+     */
+    private fun putCache(key: String, entry: CacheEntry) {
+        cache[key] = entry
+        if (cache.size <= MAX_CACHE_ENTRIES) return
+        val now = System.currentTimeMillis()
+        cache.entries.removeIf { it.value.expiresAt <= now }
+        if (cache.size <= MAX_CACHE_ENTRIES) return
+        val overflow = cache.size - MAX_CACHE_ENTRIES
+        cache.keys.asSequence().take(overflow).toList().forEach { cache.remove(it) }
+    }
+
     fun close() {
         synchronized(dotLock) { closeDot() }
         runCatching { client.dispatcher.executorService.shutdown() }
@@ -327,12 +342,12 @@ class DnsResolver(
     }
 
     companion object {
+        private const val MAX_CACHE_ENTRIES = 1024
         private val DOH_POOL = Executors.newFixedThreadPool(4) { r ->
             Thread(r, "mask-dns").apply { isDaemon = true }
         }
     }
 }
-
 
 
 

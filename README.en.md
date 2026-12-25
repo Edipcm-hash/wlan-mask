@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml"><img src="https://github.com/Edipcm-hash/wlan-mask/actions/workflows/android.yml/badge.svg" alt="Build"></a>
-  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-184%20passing-3DDC97" alt="Tests"></a>
+  <a href="docs/TEST-REPORT.md"><img src="https://img.shields.io/badge/tests-189%20passing-3DDC97" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC97" alt="Android 8.0+"></a>
   <a href="docs/PRIVACY.md"><img src="https://img.shields.io/badge/telemetry-none-D71921" alt="No telemetry"></a>
@@ -27,19 +27,18 @@ W-Lan//Mask is an open-source VPN app for Android 8.0+ that works without root. 
 terminates traffic on-device, re-segments the TLS ClientHello, resolves DNS over encrypted
 transports, and blocks ads at the DNS layer.
 
-> **Latest 1.3.1 — DNS stability fix:** when an idle DoT connection is closed, the first
-> query now reconnects instantly; cached DNS replies carry the correct transaction ID; and
-> apex domains such as `google.com`, `youtube.com` and `facebook.com` are no longer blocked
-> by accident. Details in the [release notes](CHANGELOG.md).
+> **Latest 1.4.0 — performance + interface:** Live traffic graph, animated connect ring,
+> filtered terminal; sampled packet trace, UI polling paused in the background and a bounded
+> DNS cache. Details in the [release notes](CHANGELOG.md).
 
 ## Why W-Lan//Mask?
 
 - **Serverless DPI evasion** — SNI, RECORD, FIXED and RANDOM splitting; TLS 1.3 record split; ECH detection; traffic masking.
 - **Encrypted DNS + ad blocking** — DoT first, DoH fallback; 328 base rules + PARANOID overlay; blocked lookups never leave the device.
 - **QUIC / WebRTC / torrent** — One protected UDP socket per flow; SOCKS5 UDP ASSOCIATE; 1 MiB socket buffers and TCP batching.
-- **Real diagnostics** — Live terminal, ISP / IP / ASN / speed, in-tunnel TEST, last 120 packets; COPY / SHARE / GitHub issue from the LOG screen.
+- **Real diagnostics** — Filtered live terminal, live traffic graph, ISP / IP / ASN / speed, in-tunnel TEST, sampled packet trace; COPY / SHARE / GitHub issue from the LOG screen.
 - **Privacy and control** — PIN lock, device info, DNS-only safe mode and a quick-settings tile.
-- **Mono-Grid UI** — Pure black, dot-matrix typography, one red accent. Extras: hold for 5 s to reveal the pirate easter egg; **PLAY WITH ME**.
+- **Mono-Grid UI** — Pure black, dot-matrix typography, one red accent, animated connect ring. Extras: hold for 5 s to reveal the pirate easter egg; **PLAY WITH ME**.
 
 ## Screenshots
 
@@ -62,11 +61,11 @@ transports, and blocks ads at the DNS layer.
 
 ## Download
 
-- [Latest APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.3.1.apk`)
+- [Latest APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.0.apk`)
 - Android 8.0+ (API 26+)
 
 ```bash
-adb install -r WLanMask-1.3.1.apk
+adb install -r WLanMask-1.4.0.apk
 ```
 
 Grant the VPN prompt on first launch, then tap the **Connect** ring. Enable the PIN lock in
@@ -79,19 +78,20 @@ Settings.
 export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # signed build (needs keystore.properties)
-./gradlew testDebugUnitTest      # 184 unit tests
+./gradlew testDebugUnitTest      # 189 unit tests
 ```
 
 </details>
 
 ## Testing and privacy
 
-- **184 unit tests, 0 failures.** Verified on a Pixel 10 Pro XL / Android 17 over WiFi and Vodafone TR LTE. Details: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
+- **189 unit tests, 0 failures.** Verified on a Pixel 10 Pro XL / Android 17 over WiFi and Vodafone TR LTE. Details: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
 - **No telemetry, no ads, no third-party SDKs.** DNS is encrypted; no browsing history is stored. Details: [docs/PRIVACY.md](docs/PRIVACY.md)
 - **Something wrong?** LOG → GITHUB. Logs and troubleshooting: [docs/DEBUGGING.md](docs/DEBUGGING.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## License
 
 [GPL-3.0-or-later](LICENSE) © 2026 Edip
+
 
 
