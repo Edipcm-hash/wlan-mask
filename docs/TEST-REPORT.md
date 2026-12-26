@@ -1,12 +1,12 @@
 # Test Raporu
 
-**Sürüm:** 1.4.2 · **Tarih:** 2026-12-27
+**Sürüm:** 1.4.3 · **Tarih:** 2026-12-27
 
 ## Özet
 
 | Alan | Sonuç |
 |---|---|
-| Birim testleri (JVM) | **192 / 192** |
+| Birim testleri (JVM) | **180 / 180** |
 | Cihaz testleri | Pixel 10 Pro XL, Android 17 (SDK 37) — WiFi + Vodafone TR LTE; Android 15 emülatör (arayüz) |
 | CI | GitHub Actions `Build & Test` ✅ |
 
@@ -27,14 +27,13 @@
 | `PacketTest` | 8 | ✅ |
 | `PacketTraceSamplingTest` | 1 | ✅ |
 | `PinLockTest` | 16 | ✅ |
-| `PirateArtTest` | 12 | ✅ |
 | `Socks5UdpRelayTest` | 16 | ✅ |
 | `SynAckTest` | 1 | ✅ |
 | `TcpRelayDirectionTest` | 5 | ✅ |
 | `TerminalFilterTest` | 4 | ✅ |
 | `TlsEchTest` | 12 | ✅ |
 | `TlsRecordSplitterTest` | 18 | ✅ |
-| **Toplam** | **192** | **0 hata** |
+| **Toplam** | **180** | **0 hata** |
 
 `TcpRelayDirectionTest`, "bağlandı ama internet yok" hatasına yol açan TCP yön
 regresyonunu; `PacketTest` IPv6 TCP checksum'un tüm adresi kapsamasını; `DnsWireTest`
@@ -75,8 +74,10 @@ alan adlarının, zorunlu CDN/altyapıların ve yol kapsamlı kuralların yanlı
 | 1.4.1: 33 bağlantı, 0 başarısız bağlantı; 56 DNS sorgusu; yeni tünelde trafik akışı | ✅ |
 | 1.4.2: Yeni Wi-Fi + dikey kılıç logosu ana ekranda, kendini test ekranında ve launcher ikonunda | ✅ |
 | 1.4.2: 1.4.1 engelleme düzeltmeleri korunuyor; `blocklist loaded: 255 base rules`, Google/TEST başarılı | ✅ |
+| 1.4.3: Easter egg'de Enigmatriz ASCII 01 görseli tam genişlikte açıldı; STAY SAFE sloganı korundu | ✅ |
 
 > Not: 1.4.0 öncesi 195 maddelik ayrıntılı kontrol listesi; tüm birim testleri, yukarıdaki
 > cihaz tablosu ve CI ile sadeleştirildi. Ayrıntılı hata ayıklama adımları:
 > [`DEBUGGING.md`](DEBUGGING.md).
+
 

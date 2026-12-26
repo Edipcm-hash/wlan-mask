@@ -1,5 +1,22 @@
 # Sürüm Notları
 
+## 1.4.3 — 2026-12-27
+
+### Easter egg: Enigmatriz ASCII 01
+
+- Bağlantı halkasına 5 saniye basılı tutunca açılan eski korsan ASCII çizimi
+  (çapraz kılıçlar + korsan kafası) kaldırıldı. Yerine kullanıcının sağladığı
+  **Enigmatriz ASCII 01** posteri geliyor: pembe/altın tonlarda iki figürlü, renkli ve
+  yoğun ASCII kompozisyonu.
+- Poster 1200×1200 WebP olarak `drawable-nodpi/easter_egg_ascii.webp` içine eklendi
+  (yaklaşık 423 KB); tam genişlikte, `ContentScale.Fit` ile gösteriliyor. Çizim artık bir
+  bitmap olduğu için ekran boyutundan bağımsız olarak bozulmuyor.
+- Alttaki **STAY SAFE** ve **SEE YOU ON THE OTHER SIDE** dot-matrix sloganları ile
+  "TAP ANYWHERE TO RETURN" ipucu korunuyor.
+- Eski `PirateArt.kt` ve 12 içerik testi kaldırıldı (artık metin değil poster); suite
+  **180 test, 0 hata**.
+- Pixel 10 Pro XL / Android 17'de overlay açıldı; görsel tam ve okunur yüklendi.
+
 ## 1.4.2 — 2026-12-27
 
 ### Yeni logo: Wi-Fi sinyalinin içinden dikey kılıç

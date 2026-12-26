@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 /**
  * The signature control: a dotted ring around a dot-matrix label.
  *
- * Tap toggles the tunnel. Holding for [secretHoldMs] reveals the pirate easter egg;
+ * Tap toggles the tunnel. Holding for [secretHoldMs] reveals the ASCII-art easter egg;
  * a short release after the timer fires is swallowed so the tunnel does not toggle.
  */
 @Composable
@@ -260,3 +260,4 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.wai
         if (event.changes.any { it.isConsumed }) return null
     }
 }
+

@@ -2,32 +2,35 @@ package io.wlanmask.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import io.wlanmask.app.content.PirateArt
+import androidx.compose.ui.res.painterResource
+import io.wlanmask.app.R
 import io.wlanmask.app.ui.theme.MaskBg
 import io.wlanmask.app.ui.theme.MaskGreen
 
 /**
  * Easter egg: hold the connect ring for five seconds. Everything goes dark, then
- * crossed swords behind a patched pirate head and "STAY SAFE" in ASCII.
+ * the Enigmatriz ASCII-01 poster (a colourful two-figure ASCII artwork) with
+ * "STAY SAFE" underneath.
  */
 @Composable
 fun EasterEggOverlay(onDismiss: () -> Unit) {
@@ -41,18 +44,15 @@ fun EasterEggOverlay(onDismiss: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = PirateArt.SCENE.joinToString("\n"),
-                style = TextStyle(
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.sp,
-                    lineHeight = 12.sp,
-                    letterSpacing = 0.sp,
-                ),
-                color = MaskGreen,
-                textAlign = TextAlign.Center,
+            Image(
+                painter = painterResource(R.drawable.easter_egg_ascii),
+                contentDescription = "ASCII art: two figures — Enigmatriz ASCII 01",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(3.dp)),
+                contentScale = ContentScale.Fit,
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(22.dp))
             // The slogan is rendered with the dot-matrix font so it stays legible
             // even when the device's monospace metrics are unusual.
             io.wlanmask.app.ui.glyph.DotMatrixText(
@@ -77,5 +77,4 @@ fun EasterEggOverlay(onDismiss: () -> Unit) {
         }
     }
 }
-
 
