@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.asin
 
 /** Renders text as a real dot-matrix made of tiny rounded cells. */
 @Composable
@@ -88,7 +89,8 @@ fun DotPanelText(
 }
 
 /**
- * The W-Lan//Mask mark: a half Wi-Fi signal on the left, a half dagger on the right.
+ * The W-Lan//Mask mark: a full Wi-Fi fan with a vertical sword passing through its centre.
+ * The arcs split cleanly around the blade, so the sword reads even at launcher-icon size.
  * Drawn as pure vectors so it stays crisp at every size.
  */
 @Composable
@@ -101,58 +103,76 @@ fun GlyphLogo(
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val cx = w * 0.30f
-        val cy = h * 0.78f
+        val cx = w * 0.50f
+        val cy = h * 0.76f
         val stroke = w * 0.055f
+        val bladeHalf = w * 0.045f
+        val gapHalf = bladeHalf + w * 0.012f
 
-        // --- Wi-Fi: three arcs, upper-left quarter only ------------------
-        for (i in 0..2) {
-            val radius = w * (0.10f + i * 0.105f)
+        // --- Wi-Fi: a wide fan of three arcs, split around the blade -----
+        val radii = floatArrayOf(0.16f, 0.27f, 0.38f)
+        for (i in radii.indices) {
+            val radius = w * radii[i]
+            val gapDeg = Math.toDegrees(
+                asin((gapHalf / radius).coerceIn(0f, 1f).toDouble()),
+            ).toFloat()
+            val sweep = 55f - gapDeg
+            if (sweep <= 0f) continue
+            val arcColor = if (i == radii.lastIndex) accent else color
+            val topLeft = Offset(cx - radius, cy - radius)
+            val arcSize = Size(radius * 2, radius * 2)
+            // Left half: 215° → (270° - gap); right half: (270° + gap) → 325°.
             drawArc(
-                color = if (i == 2) accent else color,
-                startAngle = 180f,
-                sweepAngle = 90f,
+                color = arcColor,
+                startAngle = 215f,
+                sweepAngle = sweep,
                 useCenter = false,
-                topLeft = Offset(cx - radius, cy - radius),
-                size = Size(radius * 2, radius * 2),
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+            )
+            drawArc(
+                color = arcColor,
+                startAngle = 270f + gapDeg,
+                sweepAngle = sweep,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
                 style = Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round),
             )
         }
-        // emitter dot
-        drawCircle(color = color, radius = stroke * 0.9f, center = Offset(cx, cy))
 
-        // --- dagger: blade down, guard across, pommel up -----------------
-        val bx = w * 0.70f
-        val bladeTop = h * 0.14f
-        val bladeTip = h * 0.80f
-        val bladeHalf = w * 0.035f
+        // --- vertical sword: point down, red guard, pommel up ------------
+        val bladeTop = h * 0.21f
+        val bladeMid = h * 0.78f
+        val bladeTip = h * 0.89f
         val blade = Path().apply {
-            moveTo(bx - bladeHalf, bladeTop)
-            lineTo(bx + bladeHalf, bladeTop)
-            lineTo(bx + bladeHalf * 0.55f, bladeTip)
-            lineTo(bx - bladeHalf * 0.55f, bladeTip)
+            moveTo(cx - bladeHalf, bladeTop)
+            lineTo(cx + bladeHalf, bladeTop)
+            lineTo(cx + bladeHalf * 0.62f, bladeMid)
+            lineTo(cx, bladeTip)
+            lineTo(cx - bladeHalf * 0.62f, bladeMid)
             close()
         }
-        drawPath(blade, color = color)
-
-        // guard
-        drawLine(
-            color = accent,
-            start = Offset(bx - w * 0.13f, h * 0.18f),
-            end = Offset(bx + w * 0.13f, h * 0.18f),
-            strokeWidth = stroke * 0.9f,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round,
-        )
         // grip
         drawLine(
             color = color,
-            start = Offset(bx, h * 0.05f),
-            end = Offset(bx, h * 0.18f),
+            start = Offset(cx, h * 0.055f),
+            end = Offset(cx, h * 0.195f),
             strokeWidth = stroke,
             cap = androidx.compose.ui.graphics.StrokeCap.Round,
         )
         // pommel
-        drawCircle(color = accent, radius = stroke * 0.85f, center = Offset(bx, h * 0.045f))
+        drawCircle(color = accent, radius = stroke * 0.85f, center = Offset(cx, h * 0.045f))
+        // blade, then the red guard across its root
+        drawPath(blade, color = color)
+        drawLine(
+            color = accent,
+            start = Offset(cx - w * 0.17f, h * 0.205f),
+            end = Offset(cx + w * 0.17f, h * 0.205f),
+            strokeWidth = stroke * 0.95f,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+        )
     }
 }
 

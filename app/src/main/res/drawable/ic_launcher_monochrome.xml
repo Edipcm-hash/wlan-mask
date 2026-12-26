@@ -4,7 +4,39 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Single-colour themed icon: same Wi-Fi + vertical sword mark. -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M31.588,61.051 A27.360,27.360 0 0,1 49.896,49.694 M58.104,49.694 A27.360,27.360 0 0,1 76.412,61.051" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M38.076,65.594 A19.440,19.440 0 0,1 49.896,57.742 M58.104,57.742 A19.440,19.440 0 0,1 69.924,65.594" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M44.563,70.136 A11.520,11.520 0 0,1 49.896,65.980 M58.104,65.980 A11.520,11.520 0 0,1 63.437,70.136" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:pathData="M54,25.984 L54,36.064" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,26 L74,34 L74,52 C74,66 66,76 54,82 C42,76 34,66 34,52 L34,34 Z" />
+        android:pathData="M54,25.264 m-3.366,0 a3.366,3.366 0 1,0 6.732,0 a3.366,3.366 0 1,0 -6.732,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.760,37.144 L57.240,37.144 L56.009,78.184 L54.000,86.104 L51.991,78.184 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.762"
+        android:strokeLineCap="round"
+        android:pathData="M41.76,36.784 L66.24,36.784" />
 </vector>

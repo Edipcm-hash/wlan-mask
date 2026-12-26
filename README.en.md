@@ -27,9 +27,9 @@ W-Lan//Mask is an open-source VPN app for Android 8.0+ that works without root. 
 terminates traffic on-device, re-segments the TLS ClientHello, resolves DNS over encrypted
 transports, and blocks ads at the DNS layer.
 
-> **Latest 1.4.1 — urgent blocking fix:** the default blocklist no longer blocks essential
-> CDNs/infrastructure such as Google Fonts, jsDelivr, cdnjs, unpkg, Shopify and Amazon images;
-> path-scoped rules are no longer widened to whole domains. Details in the [release notes](CHANGELOG.md).
+> **Latest 1.4.2 — new logo:** a vertical sword now passes through the Wi-Fi signal.
+> The app icon (adaptive + monochrome) and README artwork were updated to the new mark.
+> Details in the [release notes](CHANGELOG.md).
 
 ## Why W-Lan//Mask?
 
@@ -61,11 +61,11 @@ transports, and blocks ads at the DNS layer.
 
 ## Download
 
-- [Latest APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.1.apk`)
+- [Latest APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.2.apk`)
 - Android 8.0+ (API 26+)
 
 ```bash
-adb install -r WLanMask-1.4.1.apk
+adb install -r WLanMask-1.4.2.apk
 ```
 
 Grant the VPN prompt on first launch, then tap the **Connect** ring. Enable the PIN lock in

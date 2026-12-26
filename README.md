@@ -27,9 +27,9 @@ W-Lan//Mask, Android 8.0+ cihazlarda root gerektirmeden çalışan açık kaynak
 uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden parçalar, DNS'i
 şifreli çözer ve reklamları DNS katmanında engeller.
 
-> **Son sürüm 1.4.1 — acil engelleme düzeltmesi:** Varsayılan reklam listesi artık Google
-> Fonts, jsDelivr, cdnjs, unpkg, Shopify ve Amazon görselleri gibi zorunlu CDN/altyapıları
-> engellemiyor; yol kapsamlı kurallar tüm alan adına uygulanmıyor. Ayrıntı: [sürüm notları](CHANGELOG.md).
+> **Son sürüm 1.4.2 — yeni logo:** Wi-Fi sinyalinin ortasından dikey bir kılıç geçiyor.
+> Uygulama simgesi (adaptif + monokrom) ve README görselleri de yeni logoya göre güncellendi.
+> Ayrıntı: [sürüm notları](CHANGELOG.md).
 
 ## Neden W-Lan//Mask?
 
@@ -61,11 +61,11 @@ uygulamasıdır. Trafiği cihazda sonlandırır, TLS ClientHello'yu yeniden par�
 
 ## İndir
 
-- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.1.apk`)
+- [Son APK](https://github.com/Edipcm-hash/wlan-mask/releases/latest) (`WLanMask-1.4.2.apk`)
 - Android 8.0+ (API 26+)
 
 ```bash
-adb install -r WLanMask-1.4.1.apk
+adb install -r WLanMask-1.4.2.apk
 ```
 
 İlk açılışta VPN iznini verin, **Bağlan** halkasına dokunun. PIN kilidi Ayarlar'dan açılır.

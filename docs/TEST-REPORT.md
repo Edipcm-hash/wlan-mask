@@ -1,6 +1,6 @@
 # Test Raporu
 
-**Sürüm:** 1.4.1 · **Tarih:** 2026-12-26
+**Sürüm:** 1.4.2 · **Tarih:** 2026-12-27
 
 ## Özet
 
@@ -73,6 +73,8 @@ alan adlarının, zorunlu CDN/altyapıların ve yol kapsamlı kuralların yanlı
 | 1.4.1: LOG'da `blocklist loaded: 255 base rules`; `www.gstatic.com DOT`; normal gezinmede yanlış engelleme yok | ✅ |
 | 1.4.1: WiFi'de Google ve Amazon; mobil veride `fonts.gstatic.com` ve `example.com` çözümü | ✅ |
 | 1.4.1: 33 bağlantı, 0 başarısız bağlantı; 56 DNS sorgusu; yeni tünelde trafik akışı | ✅ |
+| 1.4.2: Yeni Wi-Fi + dikey kılıç logosu ana ekranda, kendini test ekranında ve launcher ikonunda | ✅ |
+| 1.4.2: 1.4.1 engelleme düzeltmeleri korunuyor; `blocklist loaded: 255 base rules`, Google/TEST başarılı | ✅ |
 
 > Not: 1.4.0 öncesi 195 maddelik ayrıntılı kontrol listesi; tüm birim testleri, yukarıdaki
 > cihaz tablosu ve CI ile sadeleştirildi. Ayrıntılı hata ayıklama adımları:

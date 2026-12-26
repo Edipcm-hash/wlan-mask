@@ -1,5 +1,20 @@
 # Sürüm Notları
 
+## 1.4.2 — 2026-12-27
+
+### Yeni logo: Wi-Fi sinyalinin içinden dikey kılıç
+
+- `GlyphLogo` baştan çizildi: artık yarım Wi-Fi + yandan hançer değil, **üç yaylı tam Wi-Fi
+  fanı** ve tam ortasından dikey geçen **sivri uçlu bir kılıç** var.
+- Kılıç aşağı bakar: beyaz çelik bıçak, kırmızı yatay koruma (guard), beyaz kabza ve kırmızı
+  topuz. Wi-Fi yayları bıçağın iki yanında simetrik iki parçaya ayrılır; bıçakla yaylar
+  arasında temiz bir boşluk kalır. Dış yay kırmızı, iç iki yay beyazdır.
+- Launcher ikonları aynı işarete geçti: `ic_launcher_foreground.xml` (renkli adaptif ikon) ve
+  `ic_launcher_monochrome.xml` (temalı monokrom ikon) yeni geometriyle yeniden üretildi.
+- README kapak görseli, ana ekran ve kendini test ekran görüntüleri yeni logoyla yenilendi.
+- Birim testleri etkilenmedi: **192 test, 0 hata**. Logo hem ana ekranda hem launcher
+  ikonunda Pixel 10 Pro XL / Android 17'de görsel doğrulandı.
+
 ## 1.4.1 — 2026-12-26
 
 ### Reklam listesi aşırı engelleme acil düzeltmesi

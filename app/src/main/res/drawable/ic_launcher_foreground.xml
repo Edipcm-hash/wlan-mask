@@ -3,43 +3,40 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- half Wi-Fi: three arcs + emitter dot, upper-left quarter -->
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000"
-        android:pathData="M31.2,49.6 A20.8,20.8 0 0,1 52,70.4" />
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000"
-        android:pathData="M25.6,44 A26.4,26.4 0 0,1 52,70.4" />
+    <!-- Wi-Fi fan with a clean gap for the vertical sword. Outer arc red; inner arcs white. -->
     <path
         android:strokeColor="#D71921"
-        android:strokeWidth="3.2"
+        android:strokeWidth="3.96"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M20,38.4 A32,32 0 0,1 52,70.4" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M49.4,67.8 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
-    <!-- half dagger: blade down, guard, grip, pommel -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M76.4,30 L80.4,30 L79,76 Z" />
-    <path
-        android:strokeColor="#D71921"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:pathData="M69.4,33 L87.4,33" />
+        android:pathData="M31.588,61.051 A27.360,27.360 0 0,1 49.896,49.694 M58.104,49.694 A27.360,27.360 0 0,1 76.412,61.051" />
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeWidth="3.96"
         android:strokeLineCap="round"
-        android:pathData="M78.4,18 L78.4,33" />
+        android:fillColor="#00000000"
+        android:pathData="M38.076,65.594 A19.440,19.440 0 0,1 49.896,57.742 M58.104,57.742 A19.440,19.440 0 0,1 69.924,65.594" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M44.563,70.136 A11.520,11.520 0 0,1 49.896,65.980 M58.104,65.980 A11.520,11.520 0 0,1 63.437,70.136" />
+    <!-- Vertical sword: grip, red pommel, tapered point-down blade, red guard on top. -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.96"
+        android:strokeLineCap="round"
+        android:pathData="M54,25.984 L54,36.064" />
     <path
         android:fillColor="#D71921"
-        android:pathData="M78.4,15.6 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+        android:pathData="M54,25.264 m-3.366,0 a3.366,3.366 0 1,0 6.732,0 a3.366,3.366 0 1,0 -6.732,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.760,37.144 L57.240,37.144 L56.009,78.184 L54.000,86.104 L51.991,78.184 Z" />
+    <path
+        android:strokeColor="#D71921"
+        android:strokeWidth="3.762"
+        android:strokeLineCap="round"
+        android:pathData="M41.76,36.784 L66.24,36.784" />
 </vector>
