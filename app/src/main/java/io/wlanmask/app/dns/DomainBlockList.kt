@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class DomainBlockList(
     private val protectedApex: Set<String> = DEFAULT_PROTECTED_APEX,
+    private val essential: Set<String> = DEFAULT_ESSENTIAL_HOSTS,
 ) {
     private val rules = HashSet<String>(4096)
     private val exceptions = HashSet<String>(256)
@@ -25,7 +26,7 @@ class DomainBlockList(
 
     fun addRule(domain: String): Boolean {
         val d = normalize(domain) ?: return false
-        if (d in protectedApex) return false
+        if (d in protectedApex || d in essential) return false
         return rules.add(d)
     }
 
@@ -49,7 +50,7 @@ class DomainBlockList(
         var depth = 0
         var current = h
         while (true) {
-            if (current in exceptions) return false
+            if (current in exceptions || current in essential) return false
             // Never block an apex from DEFAULT_PROTECTED_APEX: being in that set only
             // prevents it from becoming a suffix rule, it is not a block rule itself.
             if (current in rules) {
@@ -81,7 +82,10 @@ class DomainBlockList(
         if (d.startsWith("*.")) d = d.substring(2)
         if (d.startsWith("http://")) d = d.removePrefix("http://")
         if (d.startsWith("https://")) d = d.removePrefix("https://")
-        d = d.substringBefore('/')
+        // DNS can only match whole names. A path-scoped rule such as
+        // "cdn.example.com/sdk.js" must NOT be widened to the whole host: that turns a
+        // narrow annoyance rule into a CDN-wide outage. Reject it instead.
+        if (d.any { it == '/' || it == '?' || it == '#' }) return null
         if (d.isEmpty() || d.length > 253) return null
         if (d == "localhost" || d == "localhost.localdomain") return null
         if (d.any { it.isWhitespace() }) return null
@@ -118,6 +122,18 @@ class DomainBlockList(
             "tiktok.com", "reddit.com", "google.com", "youtube.com", "amazon.com",
             "whatsapp.com", "snapchat.com", "pinterest.com", "spotify.com",
             "microsoft.com", "apple.com", "netflix.com", "paypal.com", "ebay.com",
+        )
+
+        /**
+         * Shared infrastructure that millions of unrelated sites depend on. Blocking
+         * these at DNS level breaks styling, scripts, login buttons, product images or
+         * links rather than removing an advertisement, so they are never blockable.
+         */
+        val DEFAULT_ESSENTIAL_HOSTS: Set<String> = setOf(
+            "fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com",
+            "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "cdn.shopify.com",
+            "gravatar.com", "t.co", "media-amazon.com",
+            "connect.facebook.net", "graph.facebook.com", "business.facebook.com",
         )
     }
 }

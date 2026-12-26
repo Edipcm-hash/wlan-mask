@@ -1,6 +1,6 @@
 # Gizlilik Politikası
 
-**Son güncelleme:** 2026-12-26 · **Sürüm:** 1.4.0
+**Son güncelleme:** 2026-12-26 · **Sürüm:** 1.4.1
 
 ## Kısa özet
 
@@ -68,4 +68,5 @@ izlenebilir.
 ## 7. İletişim
 
 Sorular için depoda issue açabilirsiniz: `github.com/Edipcm-hash/wlan-mask`
+
 

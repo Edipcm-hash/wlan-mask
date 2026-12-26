@@ -6,10 +6,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 19 checks over the ad/tracker blocklist matcher. */
+/** 22 checks over the ad/tracker blocklist matcher and the bundled base list. */
 class DomainBlockListTest {
 
     private fun list(vararg rules: String) = DomainBlockList().apply { addRules(rules.toList()) }
+
+    private fun bundledBase(): DomainBlockList {
+        val stream = requireNotNull(javaClass.classLoader?.getResourceAsStream("blocklist/src/base.txt"))
+        return DomainBlockList().apply { stream.bufferedReader().useLines { load(it) } }
+    }
 
     @Test
     fun blocksExactRule() {
@@ -62,10 +67,38 @@ class DomainBlockListTest {
     }
 
     @Test
-    fun urlRulesAreNormalized() {
+    fun pathScopedRulesAreIgnoredInsteadOfBlockingTheWholeHost() {
         val l = DomainBlockList()
-        l.addRule("https://ads.example.com/banner")
+        assertFalse(l.addRule("https://ads.example.com/banner"))
+        assertFalse(l.addRule("cdn.jsdelivr.net/npm/sweetalert2"))
+        assertFalse(l.isBlocked("ads.example.com"))
+        assertFalse(l.isBlocked("cdn.jsdelivr.net"))
+        // A plain URL without a path still normalises to its host.
+        assertTrue(l.addRule("https://ads.example.com"))
         assertTrue(l.isBlocked("ads.example.com"))
+    }
+
+    @Test
+    fun essentialInfrastructureHostsAreNeverBlocked() {
+        val l = DomainBlockList()
+        val essential = listOf(
+            "fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com",
+            "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "cdn.shopify.com",
+            "media-amazon.com", "gravatar.com", "t.co",
+            "connect.facebook.net", "graph.facebook.com",
+        )
+        for (host in essential) {
+            assertFalse(host, l.addRule(host))
+            assertFalse(host, l.isBlocked(host))
+            assertFalse("sub.$host", l.isBlocked("sub.$host"))
+        }
+    }
+
+    @Test
+    fun parentRuleCannotOverrideAnEssentialHost() {
+        val l = list("gstatic.com")
+        assertTrue(l.isBlocked("www.gstatic.com"))
+        assertFalse(l.isBlocked("fonts.gstatic.com"))
     }
 
     @Test
@@ -142,23 +175,28 @@ class DomainBlockListTest {
     }
 
     @Test
-    fun bundledListsLoad() {
-        val l = DomainBlockList()
-        // Mirrors the bundled file's most important rules without touching the resource
-        // loader (which logs via android.util.Log and is unavailable in JVM tests).
-        l.addRules(
-            listOf(
-                "pagead2.googlesyndication.com",
-                "graph.facebook.com",
-                "google-analytics.com",
-                "doubleclick.net",
-                "app-measurement.com",
-            ),
-        )
+    fun bundledBaseStillBlocksAdsAndTrackers() {
+        val l = bundledBase()
+        assertTrue(l.ruleCount >= 200)
         assertTrue(l.isBlocked("pagead2.googlesyndication.com"))
-        assertTrue(l.isBlocked("graph.facebook.com"))
+        assertTrue(l.isBlocked("an.facebook.com"))
         assertTrue(l.isBlocked("region1.google-analytics.com"))
+        assertTrue(l.isBlocked("doubleclick.net"))
+        assertTrue(l.isBlocked("cdn.taboola.com"))
         assertFalse(l.isBlocked("wikipedia.org"))
     }
-}
 
+    @Test
+    fun bundledBaseDoesNotBreakFunctionalServices() {
+        val l = bundledBase()
+        val allowed = listOf(
+            "fonts.googleapis.com", "fonts.gstatic.com", "ajax.googleapis.com",
+            "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com", "cdn.shopify.com",
+            "media-amazon.com", "gravatar.com", "t.co", "disqus.com",
+            "connect.facebook.net", "graph.facebook.com",
+            "trustpilot.com", "mailchimp.com", "sendgrid.net",
+            "zendesk.com", "intercom.io", "onesignal.com", "salesforce.com",
+        )
+        for (host in allowed) assertFalse(host, l.isBlocked(host))
+    }
+}

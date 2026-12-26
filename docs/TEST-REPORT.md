@@ -1,12 +1,12 @@
 # Test Raporu
 
-**Sürüm:** 1.4.0 · **Tarih:** 2026-12-26
+**Sürüm:** 1.4.1 · **Tarih:** 2026-12-26
 
 ## Özet
 
 | Alan | Sonuç |
 |---|---|
-| Birim testleri (JVM) | **189 / 189** |
+| Birim testleri (JVM) | **192 / 192** |
 | Cihaz testleri | Pixel 10 Pro XL, Android 17 (SDK 37) — WiFi + Vodafone TR LTE; Android 15 emülatör (arayüz) |
 | CI | GitHub Actions `Build & Test` ✅ |
 
@@ -21,7 +21,7 @@
 | `ClientHelloSplitterTest` | 8 | ✅ |
 | `ColorGameTest` | 16 | ✅ |
 | `DnsWireTest` | 15 | ✅ |
-| `DomainBlockListTest` | 19 | ✅ |
+| `DomainBlockListTest` | 22 | ✅ |
 | `DotMatrixTest` | 19 | ✅ |
 | `FmtTest` | 19 | ✅ |
 | `PacketTest` | 8 | ✅ |
@@ -34,13 +34,14 @@
 | `TerminalFilterTest` | 4 | ✅ |
 | `TlsEchTest` | 12 | ✅ |
 | `TlsRecordSplitterTest` | 18 | ✅ |
-| **Toplam** | **189** | **0 hata** |
+| **Toplam** | **192** | **0 hata** |
 
 `TcpRelayDirectionTest`, "bağlandı ama internet yok" hatasına yol açan TCP yön
 regresyonunu; `PacketTest` IPv6 TCP checksum'un tüm adresi kapsamasını; `DnsWireTest`
 önbellek yanıtının işlem kimliğini; `DomainBlockListTest` ise `google.com` gibi apex
-alan adlarının engellenmemesini korur. `PacketTraceSamplingTest` veri/ACK izinin 1:16
-örneklendiğini, `TerminalFilterTest` terminal filtrelerinin doğru satırları seçtiğini doğrular.
+alan adlarının, zorunlu CDN/altyapıların ve yol kapsamlı kuralların yanlış engelleme
+üretmemesini korur. `PacketTraceSamplingTest` veri/ACK izinin 1:16 örneklendiğini,
+`TerminalFilterTest` terminal filtrelerinin doğru satırları seçtiğini doğrular.
 
 ## Cihaz testleri (Pixel 10 Pro XL / Android 17)
 
@@ -48,7 +49,7 @@ alan adlarının engellenmemesini korur. `PacketTraceSamplingTest` veri/ACK izin
 |---|---|
 | VPN izni, tünel kurulumu, `PROTECTED` durumu | ✅ |
 | DoT kanalı (`one.one.one.one:853`) ve şifreli DNS | ✅ |
-| 328 taban reklam kuralının yüklenmesi | ✅ |
+| 255 taban reklam kuralının yüklenmesi | ✅ |
 | Brave ile `example.com` ve `google.com` — WiFi | ✅ |
 | Aynı siteler — Vodafone TR LTE | ✅ |
 | Bağlantı açıkken WiFi → LTE geçişi | ✅ |
@@ -67,6 +68,11 @@ alan adlarının engellenmemesini korur. `PacketTraceSamplingTest` veri/ACK izin
 | 1.4.0: Terminal ALL/DNS/NET/WARN filtreleri; FOLLOW anahtarı; 1.4.0-debug emülatörde | ✅ |
 | 1.4.0: Pixel 10 Pro XL / Android 17'ye kurulum; temiz açılış, trafik paneli, ROUTE satırı | ✅ |
 | 1.4.0: ~30 sn boşta bekleme sonrası DNS çözümü ve uygulama içi TEST (TLS 1.3, DNS, SNI) | ✅ |
+| 1.4.1: `fonts.gstatic.com`, `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `unpkg.com`, `media-amazon.com` çözümü | ✅ |
+| 1.4.1: Amazon tam stili ve görselleriyle yüklendi (1.4.0'da stilsiz/bozuktu) | ✅ |
+| 1.4.1: LOG'da `blocklist loaded: 255 base rules`; `www.gstatic.com DOT`; normal gezinmede yanlış engelleme yok | ✅ |
+| 1.4.1: WiFi'de Google ve Amazon; mobil veride `fonts.gstatic.com` ve `example.com` çözümü | ✅ |
+| 1.4.1: 33 bağlantı, 0 başarısız bağlantı; 56 DNS sorgusu; yeni tünelde trafik akışı | ✅ |
 
 > Not: 1.4.0 öncesi 195 maddelik ayrıntılı kontrol listesi; tüm birim testleri, yukarıdaki
 > cihaz tablosu ve CI ile sadeleştirildi. Ayrıntılı hata ayıklama adımları:

@@ -95,7 +95,7 @@ ve terminalde bağlantı başına raporlanır; uygulama kendisi ECH enjekte etme
 - **AAAA filtresi**: IPv4 yanıtı varken AAAA kayıtları çıkarılır (çift yığın kara deliğini önler).
 - **DomainTable**: çözülen IP → hostname eşlemesi; SOCKS5'te uzaktan DNS ve
   IPv6→IPv4 eşlemede kullanılır.
-- **Reklam engelleme**: `DomainBlockList` gömülü `base.txt` (328 kural) ve PARANOID modunda
+- **Reklam engelleme**: `DomainBlockList` gömülü `base.txt` (255 kural; zorunlu CDN/altyapı host'ları hariç) ve PARANOID modunda
   `aggressive.txt`; alan adı ve alt alan adları `NXDOMAIN` ile engellenir, sorgu dışarı çıkmaz.
 
 ### UDP, QUIC, WebRTC ve torrent
@@ -145,3 +145,4 @@ kilit altında atomiktir.
   filtreli `LazyColumn` ile çizer.
 - **DNS önbelleği işlem kimliği:** Önbellek isabetlerinde yanıtın transaction ID'si gelen
   sorguya yazılır (`DnsWire.withId`).
+

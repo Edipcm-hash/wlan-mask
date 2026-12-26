@@ -1,5 +1,45 @@
 # Sürüm Notları
 
+## 1.4.1 — 2026-12-26
+
+### Reklam listesi aşırı engelleme acil düzeltmesi
+
+1.4.0'da WiFi ve mobil veride bazı sitelerin bozuk/eksik açılmasının, bazı uygulamaların
+bağlanamamasının nedeni reklam listesindeki aşırı geniş DNS kurallarıydı. Varsayılan liste
+reklam ve izleyici alan adlarının yanında sitelerin çalışmak için ihtiyaç duyduğu
+altyapıları da engelliyordu:
+
+- `fonts.googleapis.com`, `fonts.gstatic.com`, `ajax.googleapis.com`
+- `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `unpkg.com`, `cdn.shopify.com`
+- `media-amazon.com` (Amazon ürün görselleri), `gravatar.com`, `t.co` (X bağlantıları)
+- `connect.facebook.net`, `graph.facebook.com` (Facebook ile giriş SDK'sı)
+- yorum, destek sohbeti, değerlendirme, e-posta gönderimi ve push bildirim servisleri
+
+Ayrıca **yol kapsamlı kurallar** (`cdn.jsdelivr.net/npm/sweetalert2`, `facebook.com/tr`)
+`normalize()` sırasında alan adına kırpılıp tüm CDN'i engelleyen kurala dönüşüyordu.
+
+Düzeltmeler:
+
+- `base.txt` 328 kuraldan 255 güvenli kurala indirildi: reklam/izleyici ağları kalıyor;
+  zorunlu font/CDN/görsel/giriş/yorum/chat/e-posta/push altyapıları ve yinelenen satırlar
+  temizlendi. Agresif PARANOID listesi isteyen kullanıcılar için korunuyor.
+- `DomainBlockList.normalize()` artık `/`, `?` veya `#` içeren yol kapsamlı kuralları
+  reddediyor; dar bir kural tüm alan adına genişletilmiyor.
+- `DEFAULT_ESSENTIAL_HOSTS` koruması eklendi: bu altyapılar gelecekte listeye yanlışlıkla
+  girse bile engellenemiyor; üst alan adı kuralı bile onları bloklayamıyor.
+- `DomainBlockListTest` 19 → 22 test: yol kuralları, zorunlu altyapı koruması, gerçek
+  `base.txt` içinden reklamların hâlâ engellendiği ve fonksiyonel servislerin engellenmediği
+  doğrulanıyor. Toplam **192 birim testi, 0 hata**.
+
+### Doğrulama (Pixel 10 Pro XL / Android 17)
+
+- 1.4.1 WiFi'de kuruldu ve bağlandı; `fonts.gstatic.com` dahil tüm CDN'ler `DOT` ile
+  çözüldü (`BLOCKED` kaydı kalmadı); LOG: `blocklist loaded: 255 base rules`.
+- Amazon sayfası önce (1.4.0) stilsiz ve kırık görsellerle geliyordu; 1.4.1'de tam stili,
+  ürün görselleri ve menüleriyle açıldı. Google da tam yüklendi.
+- WiFi ve mobil veri (Vodafone TR LTE) üzerinde ayrı ayrı bağlantı, DNS ve gezinme test
+  edildi; WiFi↔LTE geçişinde VPN tüneli çalışmaya devam etti.
+
 ## 1.4.0 — 2026-12-26
 
 Arayüz, performans ve günlük kullanım odaklı büyük güncelleme.
